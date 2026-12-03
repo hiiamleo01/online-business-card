@@ -41,7 +41,22 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .keyart, .home-shade, .sparks { position: absolute; inset: 0; pointer-events: none; }
 .keyart { bottom: auto; aspect-ratio: 2/3; width: 100%; background: url("bstarfortune/hero1.webp") top center / 100% 100% no-repeat; mask-image: linear-gradient(180deg,black 70%,transparent 100%); z-index: -3; }
 .home-shade { z-index: -2; background: linear-gradient(180deg,transparent 43%,#21112b08 53%,#210c2b66 63%,#1e0b29ed 82%,#1a0b23 100%); }
-.home-copy { position: relative; width: 100%; margin: 0 auto; padding: 0 30px clamp(18px,3svh,30px); text-align: center; }
+.coin-rain { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.coin { position: absolute; top: -22px; left: var(--coin-x); width: 17px; aspect-ratio: 1; border: 1px solid #ffe6a1; border-radius: 50%; opacity: 0; background: radial-gradient(circle at 35% 30%,#fff0b3,#e7ad45 58%,#a96820); box-shadow: inset 0 0 0 2px #b8782780,0 0 7px #f4c46155; animation: coin-fall var(--coin-duration) linear var(--coin-delay) infinite; }
+.coin::after { position: absolute; inset: 5px; border: 1px solid #9a5c1eaa; border-radius: 1px; content: ""; }
+@keyframes coin-fall {
+  0% { opacity: 0; transform: translate3d(0,0,0) rotateY(0) rotate(0); }
+  12% { opacity: .78; }
+  50% { transform: translate3d(var(--coin-drift),50vh,0) rotateY(480deg) rotate(100deg); }
+  88% { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(var(--coin-drift),110vh,0) rotateY(960deg) rotate(220deg); }
+}
+.home-copy { position: relative; z-index: 1; width: 100%; margin: 0 auto; padding: 0 30px clamp(18px,3svh,30px); text-align: center; }
+.coin:nth-child(1) { --coin-x: 9%; --coin-duration: 11s; --coin-delay: -3s; --coin-drift: 22px; }
+.coin:nth-child(2) { --coin-x: 28%; --coin-duration: 13s; --coin-delay: -8s; --coin-drift: -18px; }
+.coin:nth-child(3) { --coin-x: 49%; --coin-duration: 12s; --coin-delay: -5s; --coin-drift: 16px; }
+.coin:nth-child(4) { --coin-x: 70%; --coin-duration: 14s; --coin-delay: -11s; --coin-drift: -24px; }
+.coin:nth-child(5) { --coin-x: 91%; --coin-duration: 12s; --coin-delay: -7s; --coin-drift: 19px; }
 .festival-label { color: #ffe2a5; display: flex; align-items: center; justify-content: center; gap: 11px; font: 600 0.7rem/1.3 Georgia,serif; letter-spacing: .24em; text-shadow: 0 1px 5px #2e123c; }
 .festival-label span { height: 1px; width: 30px; position: relative; background: linear-gradient(90deg,transparent,#edd49d); }
 .festival-label span:last-child { transform: rotate(180deg); }
@@ -223,6 +238,7 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
   .draw-stage { height: clamp(160px,33svh,224px); }
 }
 @media (prefers-reduced-motion:reduce) { .art-button { transition: none; } .art-button::after, .hero-gold-text::after, .hero-gold-text img, .panel-stars i, .tap-cue, .tap-cue span, dialog[data-panel="result"] .panel::after { animation: none; transition: none; } }
+@media (prefers-reduced-motion:reduce) { .coin-rain { display: none; } }
 
   </style>
 
@@ -248,6 +264,7 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
       <div class="keyart" aria-hidden="true"></div>
       <div class="home-shade" aria-hidden="true"></div>
       <div class="sparks" aria-hidden="true"></div>
+      <div class="coin-rain" aria-hidden="true"><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i></div>
       <div class="home-copy">
         <div class="festival-label" lang="en"><span></span>LUNAR NEW YEAR 2027<span></span></div>
         <h1 id="home-title"><span class="hero-gold-text hero-title"><img alt="星運祈福" src="bstarfortune/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img alt="一籤啟鴻運" src="bstarfortune/subtitle-tw.png"></span><i></i></span></h1>
