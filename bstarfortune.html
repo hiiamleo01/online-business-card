@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#24102f">
+  <meta name="description" content="BSTAR 博星新春祈福。搖動籤筒，揭曉你的新年靈籤。">
+  <title>星運祈福 · 一籤啟鴻運 | BSTAR 博星</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preload" as="image" href="assets/hero1.webp">
+  <style>
+:root {
+  color-scheme: dark;
+  --cream: #fff2d1;
+  --gold: #ebc782;
+  --line: #d7b37955;
+  --muted: #d4bdd6;
+  --serif: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100svh; background: #120c1c; color: var(--cream); font: 16px/1.5 var(--sans); }
+button, a { color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; touch-action: manipulation; border: 0; background: none; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid #fff1b6; outline-offset: 4px; }
+svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 52% 45%,#4b2a51 0%,#28172f 36%,#140e1d 73%,#100a18); }
+.sky::before { content: ""; position: absolute; inset: 0; opacity: .72; background-image: url("assets/stardust.png"); background-size: 680px 680px; }
+.phone { isolation: isolate; position: relative; width: min(100%, 430px); margin: 0 auto; min-height: 600px; height: min(100svh, 940px); display: flex; flex-direction: column; overflow: hidden; background: #25112f; box-shadow: 0 12px 90px #08041099, 0 0 0 1px #d7b48045; }
+.brandbar { position: relative; z-index: 1; flex: 0 0 auto; height: calc(53px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 21px 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9af655e; background: linear-gradient(110deg,#291331,#291134 55%,#35173c); }
+.brand { width: 109px; height: auto; display: block; }
+.icon-button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; color: #e8cea3; border-radius: 50%; }
+.icon-button svg { width: 19px; height: 19px; }
+.sound-button { border: 1px solid #d2ac734f; height: 32px; width: 32px; }
+.sound-button::after { content: ""; position: absolute; width: 44px; height: 44px; }
+.sound-button[aria-pressed="true"] { color: #ffe1a0; background: #ffffff10; }
+.home { position: relative; isolation: isolate; flex: 1; display: flex; align-items: end; overflow: hidden; background: linear-gradient(160deg,#512445,#301436 66%,#1a0b23); }
+.keyart, .home-shade, .sparks { position: absolute; inset: 0; pointer-events: none; }
+.keyart { bottom: auto; aspect-ratio: 2/3; width: 100%; background: url("assets/hero1.webp") top center / 100% 100% no-repeat; mask-image: linear-gradient(180deg,black 70%,transparent 100%); z-index: -3; }
+.home-shade { z-index: -2; background: linear-gradient(180deg,transparent 43%,#21112b08 53%,#210c2b66 63%,#1e0b29ed 82%,#1a0b23 100%); }
+.home-copy { position: relative; width: 100%; margin: 0 auto; padding: 0 30px clamp(18px,3svh,30px); text-align: center; }
+.festival-label { color: #ffe2a5; display: flex; align-items: center; justify-content: center; gap: 11px; font: 600 0.7rem/1.3 Georgia,serif; letter-spacing: .24em; text-shadow: 0 1px 5px #2e123c; }
+.festival-label span { height: 1px; width: 30px; position: relative; background: linear-gradient(90deg,transparent,#edd49d); }
+.festival-label span:last-child { transform: rotate(180deg); }
+.festival-label span::after { position: absolute; right: 0; top: -1px; width: 3px; height: 3px; transform: rotate(45deg); background: #f0cb8c; content: ""; }
+h1 { margin: 7px 0 0; line-height: 1; }
+.hero-gold-text { position: relative; isolation: isolate; display: block; }
+.hero-title { width: min(82%, 283px); margin: 0 auto; }
+.hero-title img { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px #4e162d) drop-shadow(0 0 12px #56231b85); animation: hero-title-bloom 4s ease-in-out infinite alternate; }
+.subtitle { display: flex; align-items: center; justify-content: center; gap: 9px; margin: -1px auto 0; }
+.hero-subtitle { width: min(39%, 134px); flex: none; }
+.hero-subtitle img { width: 100%; height: auto; display: block; filter: drop-shadow(0 1px 2px #54111b); animation: hero-subtitle-bloom 4.6s ease-in-out -1.3s infinite alternate; }
+.hero-gold-text::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: .92; background: radial-gradient(ellipse at center,#fff 0%,#fff7cd 7%,#ffe27c 16%,#ffc744a8 30%,transparent 65%) no-repeat; background-size: 42% 120%; background-position: var(--flare-x,50%) var(--flare-y,50%); transition: background-position 2.4s ease-in-out; animation: hero-flare-glow 3.4s ease-in-out infinite alternate; -webkit-mask-size: 100% 100%; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; mask-size: 100% 100%; mask-position: center; mask-repeat: no-repeat; }
+.hero-title::after { -webkit-mask-image: url("assets/title-tw.png"); mask-image: url("assets/title-tw.png"); }
+.hero-subtitle::after { -webkit-mask-image: url("assets/subtitle-tw.png"); mask-image: url("assets/subtitle-tw.png"); }
+@keyframes hero-flare-glow { from { opacity: .24; } to { opacity: .9; } }
+@keyframes hero-title-bloom {
+  from { filter: brightness(1) drop-shadow(0 2px 2px #4e162d) drop-shadow(0 0 12px #56231b85); }
+  to { filter: brightness(1.12) drop-shadow(0 2px 2px #4e162d) drop-shadow(0 0 20px #ffd36aad); }
+}
+@keyframes hero-subtitle-bloom {
+  from { filter: brightness(1) drop-shadow(0 1px 2px #54111b); }
+  to { filter: brightness(1.12) drop-shadow(0 1px 2px #54111b) drop-shadow(0 0 11px #ffd36a9c); }
+}
+.subtitle i { width: 4px; height: 4px; transform: rotate(45deg); border: 1px solid #ebbc76; }
+.home-copy p { color: #ead8c9; font-size: .9rem; margin: 9px 0 15px; letter-spacing: .14em; }
+.footnav { min-height: 53px; padding-bottom: env(safe-area-inset-bottom); background: #1b0d24; border-top: 1px solid #ba8d5a4d; display: flex; justify-content: center; align-items: center; }
+.footnav button { color: #dac3b4; font-size: .86rem; letter-spacing: .075em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 15px; }
+.footnav svg { color: #dfbd83; width: 18px; height: 18px; }
+.sparks { overflow: hidden; z-index: -1; }
+.spark { --star-scale-small: .65; --star-scale-mid: .82; --star-scale-large: 1; position: absolute; width: var(--s); height: var(--s); top: var(--y); left: var(--x); border-radius: 50%; background: #ffe3a6; box-shadow: 0 0 5px 1px #ffba7688; animation: sparkle var(--t) ease-in-out infinite var(--d); }
+@keyframes sparkle {
+  0%,100% { opacity: .16; transform: translateY(0) scale(var(--star-scale-small,.65)); }
+  25%,75% { opacity: .56; transform: translateY(-2px) scale(var(--star-scale-mid,.82)); }
+  50% { opacity: .9; transform: translateY(-4px) scale(var(--star-scale-large,1)); }
+}
+
+dialog { position: fixed; inset: 0; margin: auto; border: 1px solid #e3bd7f; color: var(--cream); border-radius: 20px; padding: 0; width: min(calc(100% - 28px), 386px); max-width: none; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8e665f #27132c; background: #2c173b; box-shadow: 0 0 0 3px #41283d, 0 0 0 4px #d5a96b4d, 0 20px 85px #0a0412a8; }
+dialog::backdrop { background: #160b24bc; backdrop-filter: blur(4px); }
+dialog[open] { animation: appear .26s ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(9px) scale(.987); } to { opacity: 1; transform: none; } }
+.panel { position: relative; isolation: isolate; overflow: hidden; padding: 24px 22px 21px; text-align: center; background: radial-gradient(ellipse at 50% 35%,#57295b66,transparent 67%),linear-gradient(165deg,#43234c,#2e173b 45%,#25112e 85%); }
+.panel::before { position: absolute; inset: 5px; border: 1px solid #d4aa6e53; border-radius: 15px; z-index: -1; content: ""; pointer-events: none; }
+.close { position: absolute; right: 8px; top: 7px; z-index: 5; }
+.panel-kicker { color: #edc98c; font: 600 .68rem/1.4 Georgia,serif; letter-spacing: .21em; margin: 0 28px 5px; }
+.panel h2 { margin: 0; color: #ffe5ad; font: 700 1.75rem/1.4 var(--serif); letter-spacing: .12em; text-indent: .12em; outline: 0; }
+.divider { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 5px 0 4px; font-size: 12px; color: #e7bd78; }
+.divider i { width: 40px; height: 1px; background: linear-gradient(90deg,transparent,#c59562); }
+.divider i:last-child { transform: rotate(180deg); }
+.draw-stage { height: clamp(175px,33svh,290px); position: relative; isolation: isolate; margin: 14px auto 4px; }
+.aura { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse at 50% 72%,#f0a63647 0%,#b05e921f 32%,transparent 66%); }
+.orbit { pointer-events: none; position: absolute; z-index: -1; width: 72%; height: 31%; top: 54%; left: 14%; border: 1px solid #f7ce8370; border-bottom-color: #fbd697; border-radius: 50%; transform: rotate(-12deg); box-shadow: 0 1px 8px #f6b64b59; }
+#cup { position: absolute; inset: 0; margin: auto; width: fit-content; height: 100%; display: flex; padding: 0; align-items: center; justify-content: center; transform-origin: 50% 82%; }
+.cup-image { display: block; height: 100%; width: auto; filter: drop-shadow(0 8px 9px #190a2066); }
+.tap-cue { position: absolute; z-index: 2; top: 64%; left: calc(50% + 6px); width: 52px; height: 52px; display: grid; place-items: center; color: #fff0bd; pointer-events: none; filter: drop-shadow(0 2px 5px #18091ca8) drop-shadow(0 0 5px #e6b653); animation: tap-gesture 1.7s ease-in-out infinite; transition: opacity .2s ease, visibility .2s ease; }
+.tap-cue svg { width: 50px; height: 50px; stroke-width: 1.9; }
+.tap-cue span { position: absolute; left: 12px; top: 4px; width: 14px; height: 14px; border: 1px solid #fff2c2; border-radius: 50%; opacity: 0; transform: scale(.4); animation: tap-ripple 1.7s ease-out infinite; }
+.draw-stage.shaking .tap-cue, .draw-stage.revealing .tap-cue { opacity: 0; visibility: hidden; }
+@keyframes tap-gesture {
+  0%,35%,100% { transform: translate(-50%,-50%) translateY(-4px) scale(1); }
+  47%,58% { transform: translate(-50%,-50%) translateY(3px) scale(.92); }
+  72% { transform: translate(-50%,-50%) translateY(-4px) scale(1); }
+}
+@keyframes tap-ripple {
+  0%,38% { opacity: 0; transform: scale(.4); }
+  48% { opacity: .8; }
+  72%,100% { opacity: 0; transform: scale(1.9); }
+}
+.winning-stick { position: absolute; left: 50%; top: 40%; opacity: 0; pointer-events: none; width: 43px; height: 160px; border: 2px solid #fff0ba; border-radius: 16px 16px 10px 10px; color: #ab211f; background: linear-gradient(90deg,#be711e,#ffdc83 12%,#ffeab2 48%,#ffcf65 88%,#c4852d); box-shadow: inset 0 0 0 2px #d49c43,0 0 20px #f5b8427a; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 1px; transform: translateX(-50%); }
+.winning-stick b { writing-mode: vertical-rl; font: 700 1.45rem/1 var(--serif); letter-spacing: .09em; }
+.winning-stick i { font: 400 1.15rem/1 Georgia,serif; color: #b67523; }
+.draw-stage.shaking #cup { animation: shake .23s ease-in-out infinite; }
+.draw-stage.revealing #cup { animation: lower .65s ease both; }
+.draw-stage.revealing .winning-stick { animation: rise .94s cubic-bezier(.22,.7,.29,1) both; }
+.draw-stage.revealing .aura { background: radial-gradient(ellipse at 50% 50%,#f5ce5970,#c27c792b 42%,transparent 70%); }
+@keyframes shake { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-4px); } }
+@keyframes lower { to { transform: translateY(14%) scale(.78); opacity: .69; } }
+@keyframes rise { 0% { opacity: 0; transform: translate(-50%,12%) rotate(-6deg) scale(.65); } 26% { opacity: 1; } 100% { opacity: 1; transform: translate(-48%,-66%) rotate(9deg); } }
+.instruction { font-size: 1rem; line-height: 1.65; margin: 11px auto 15px; color: #eddae7; }
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 4px 8px; color: #ebd5b7; font-size: .88rem; }
+.motion { margin-top: 4px; }
+.feedback { font-size: .87rem; color: var(--gold); margin: 0; }
+.share-fallback label { font-size: .88rem; }
+.share-fallback textarea { display: block; width: 95%; margin: 4px auto 0; border: 1px solid var(--line); border-radius: 5px; background: #22132e; color: var(--cream); font: .95rem/1.6 var(--sans); padding: 6px; }
+.rules-list { list-style: none; counter-reset: rules; padding: 0; margin: 17px 0 22px; text-align: left; }
+.rules-list li { position: relative; padding-left: 34px; margin: 12px 0; counter-increment: rules; }
+.rules-list li::before { content: counter(rules); position: absolute; top: 2px; left: 0; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #ccab734d; transform: rotate(-4deg); border-radius: 4px; color: #efc98f; font: .87rem Georgia,serif; }
+.rules-list strong { color: #ffe5b3; font-weight: 600; }
+.rules-list p { margin: 3px 0 0; color: #e1cfdc; font-size: .94rem; }
+@media (min-width:431px) and (min-height:941px) { body { display: grid; align-items: center; } .phone { border-radius: 3px; } }
+@media (max-height:700px) {
+  .home-copy { padding-bottom: 17px; } .hero-title { width: 208px; } .hero-subtitle { width: 108px; }
+  .home-copy p { margin: 5px 0 11px; } .brandbar { height: 47px; } .footnav { min-height: 46px; } .footnav button { height: 45px; }
+  .panel { padding-top: 19px; padding-bottom: 14px; } .draw-stage { margin-top: 5px; }
+}
+@media (max-width:345px) { .home-copy { padding-inline: 21px; } .panel { padding-inline: 15px; } .footnav button { padding-inline: 11px; } }
+@media (prefers-reduced-motion:reduce) {
+  *, *::before,*::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+.art-button { display: block; position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 999px; background: transparent; text-decoration: none; margin-inline: auto; filter: drop-shadow(0 0 6px #fd415135); transition: filter .18s, transform .18s; }
+.art-button img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.art-button::after { content: ""; position: absolute; z-index: 1; top: -40%; bottom: -40%; left: -55%; width: 38%; pointer-events: none; background: linear-gradient(105deg,transparent 15%,#f7d77724 36%,#fff5c8c9 49%,#ffe8a0a6 53%,#e9ae4930 66%,transparent 84%); transform: skewX(-18deg); animation: gold-seep 5.4s ease-in-out infinite; }
+@keyframes gold-seep {
+  0%,12% { opacity: 0; transform: translateX(0) skewX(-18deg); }
+  18% { opacity: .9; }
+  42% { opacity: .58; transform: translateX(405%) skewX(-18deg); }
+  48%,100% { opacity: 0; transform: translateX(405%) skewX(-18deg); }
+}
+.art-button:active { transform: translateY(1px); }
+@media (hover: hover) { .art-button:hover { filter: brightness(1.09) drop-shadow(0 0 6px #f4bb7670); } }
+.home-cta { width: min(100%,307px); }
+.shake-cta, .rules-cta { width: 84%; }
+.shake-cta { aspect-ratio: 738/126; min-height: 42px; }
+.shake-cta span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.shake-cta:disabled { border: 2px solid #eac775; box-shadow: inset 0 1px #fff7d2,0 0 8px #d24d5566; background: linear-gradient(#f9485e,#bb0a2d 40%,#8a001b 56%,#741028 85%,#ba1941); }
+.shake-cta:disabled img { visibility: hidden; }
+.shake-cta:disabled span { inset: 0; width: 100%; height: 100%; display: grid; place-items: center; clip-path: none; font: 700 1.2rem var(--serif); color: #ffe8ad; }
+.panel { padding: 24px 15px 20px; background: radial-gradient(ellipse at 55% 42%,#452149aa,transparent 73%),linear-gradient(145deg,#38203e,#2f1839 65%,#25122f); }
+.panel::before { z-index: 1; }
+.panel-stars { position: absolute; inset: 7px; border-radius: 14px; overflow: hidden; z-index: -1; pointer-events: none; background: url("assets/stardust.png") 40% 20% / 322px; }
+.panel-stars i { --star-scale-small: .82; --star-scale-mid: .94; --star-scale-large: 1; position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); display: block; filter: drop-shadow(0 0 4px #fbb253); animation: gilded-star var(--t) ease-in-out var(--d) infinite alternate; }
+.panel-stars i::before { content: ""; position: absolute; inset: 0; background: #ffe7a7; clip-path: polygon(50% 0,56% 42%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 42%); }
+@keyframes gilded-star {
+  from { opacity: .28; transform: translate3d(0,2px,0) scale(var(--star-scale-small,.82)); }
+  to { opacity: .98; transform: translate3d(0,-3px,0) scale(var(--star-scale-large,1)); }
+}
+dialog[data-panel="result"] .panel-stars i { animation: result-star-drift var(--t) ease-in-out var(--d) infinite; }
+@keyframes result-star-drift {
+  0%,100% { opacity: .24; transform: translate3d(0,0,0) scale(var(--star-scale-small,.8)) rotate(0); }
+  25%,75% { opacity: .64; transform: translate3d(4px,-5px,0) scale(var(--star-scale-mid,.95)) rotate(8deg); }
+  50% { opacity: 1; transform: translate3d(0,-10px,0) scale(var(--star-scale-large,1.1)) rotate(16deg); }
+}
+.panel-kicker { font-size: .71rem; letter-spacing: .22em; }
+.panel h2 { font-weight: 500; }
+.draw-stage { margin: 13px auto 10px; height: clamp(192px,33svh,280px); }
+.draw-stage .spark { --star-scale-small: .75; --star-scale-mid: .95; --star-scale-large: 1.2; width: calc(var(--s) + 4px); height: calc(var(--s) + 4px); border-radius: 0; background: #fff0bb; box-shadow: none; filter: drop-shadow(0 0 4px #ffc85f); clip-path: polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%); animation-name: cup-sparkle; }
+@keyframes cup-sparkle {
+  0%,100% { opacity: .2; transform: translate3d(0,0,0) scale(var(--star-scale-small,.75)) rotate(0); }
+  25%,75% { opacity: .66; transform: translate3d(3px,-6px,0) scale(var(--star-scale-mid,.95)) rotate(8deg); }
+  50% { opacity: 1; transform: translate3d(0,-12px,0) scale(var(--star-scale-large,1.2)) rotate(16deg); }
+}
+@keyframes lower-hero-drift {
+  0%,100% { opacity: .18; transform: translate3d(0,0,0) scale(var(--star-scale-small,.75)) rotate(0); }
+  32% { opacity: .82; transform: translate3d(var(--drift-x1),var(--drift-y1),0) scale(var(--star-scale-mid,.95)) rotate(10deg); }
+  68% { opacity: .94; transform: translate3d(var(--drift-x2),var(--drift-y2),0) scale(var(--star-scale-large,1.2)) rotate(-8deg); }
+}
+.home .sparks .spark:nth-child(1), .home .sparks .spark:nth-child(4), .home .sparks .spark:nth-child(5), .home .sparks .spark:nth-child(9), .home .sparks .spark:nth-child(11), .home .sparks .spark:nth-child(13), .home .sparks .lower-hero-spark { --star-scale-small: .75; --star-scale-mid: .95; --star-scale-large: 1.2; width: calc(var(--s) + 4px); height: calc(var(--s) + 4px); border-radius: 0; background: #fff0bb; box-shadow: none; filter: drop-shadow(0 0 4px #ffc85f); clip-path: polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%); animation-name: cup-sparkle; }
+.home .sparks .lower-hero-spark { animation-name: lower-hero-drift; }
+.home .sparks .spark:nth-child(1) { left: 6%; top: 73%; }
+.home .sparks .spark:nth-child(4) { left: 94%; top: 78%; }
+.home .sparks .spark:nth-child(5) { left: 4%; top: 85%; }
+.home .sparks .spark:nth-child(9) { left: 96%; top: 90%; }
+.home .sparks .spark:nth-child(11) { left: 6%; top: 92%; }
+.home .sparks .spark:nth-child(13) { left: 94%; top: 71%; }
+.orbit { width: 72%; height: 30%; top: 57%; left: 14%; }
+.instruction { font-size: clamp(.88rem,3.6vw,1rem); margin: 12px 0 16px; }
+.panel .rules-list { padding-inline: 8px; }
+.quiet.motion { margin-top: 5px; }
+dialog[data-panel="result"] .panel { padding-inline: 8px; padding-bottom: 20px; }
+dialog[data-panel="result"] .divider { margin: 5px 0 3px; }
+dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-index: -2; top: 41%; left: 50%; width: 250%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; opacity: .42; background: repeating-conic-gradient(from 0deg,transparent 0deg 5deg,#f5d27666 8deg,#fff1bd 11deg,#f5d27666 14deg,transparent 17deg 22deg); -webkit-mask: radial-gradient(circle,transparent 0 3%,#000 8% 18%,transparent 27%); mask: radial-gradient(circle,transparent 0 3%,#000 8% 18%,transparent 27%); filter: drop-shadow(0 0 8px #f4c252); animation: gold-rays-rotate 18s linear infinite; }
+.result-scene { position: relative; width: 100%; aspect-ratio: 872/1035; container-type: inline-size; isolation: isolate; }
+@keyframes gold-rays-rotate { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.fortune-card { position: absolute; z-index: 1; isolation: isolate; top: 0; left: 16.4%; width: 67%; height: 85.5%; color: #70301e; font: 500 1rem var(--serif); background: url("assets/card.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 5px #d2953d28); }
+.card-type,.fortune-card h3,.card-rule,.fortune-card p,.seal { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
+.card-type { top: 12%; letter-spacing: .14em; color: #8a4826; font-size: clamp(.69rem,3.35cqw,.86rem); }
+.fortune-card h3 { top: 18%; color: #b72820; font-size: 9.8cqw; line-height: 1.3; font-weight: 700; text-shadow: 0 1px #ffefbd; }
+.card-rule { top: 30.2%; color: #b17b28; display: flex; align-items: center; gap: 1.2cqw; font-size: 3.1cqw; }
+.card-rule::before,.card-rule::after { content: ""; width: 6cqw; height: 1px; background: #ac782c; }
+.fortune-card p { top: 35%; white-space: pre-line; font-size: 5.8cqw; font-weight: 650; line-height: 1.4; letter-spacing: .12em; }
+.seal { top: 54.4%; color: #b82d21; border: 1px solid #bb3427; padding: .15em .25em; outline: 1px solid #c64a34; outline-offset: -3px; font-size: 3.8cqw; line-height: 1.2; transform: translateX(-50%) rotate(-7deg); }
+.result-foreground { z-index: 2; pointer-events: none; position: absolute; width: 100%; height: auto; bottom: 0; left: 0; }
+.lobby-cta { z-index: 3; position: absolute; left: 12.5%; top: 87.05%; width: 73.05%; }
+.share-cta { width: 66.1%; margin: 1px auto 0; filter: drop-shadow(0 0 6px #d667ea48); }
+.feedback:not(:empty), .share-fallback:not([hidden]) { margin: 10px 10px 0; }
+@media (max-height:700px) {
+  .panel { padding-top: 16px; padding-bottom: 14px; }
+  dialog[data-panel="result"] .panel { padding-top: 13px; padding-bottom: 12px; }
+  .draw-stage { height: clamp(160px,33svh,224px); }
+}
+@media (prefers-reduced-motion:reduce) { .art-button { transition: none; } .art-button::after, .hero-gold-text::after, .hero-gold-text img, .panel-stars i, .tap-cue, .tap-cue span, dialog[data-panel="result"] .panel::after { animation: none; transition: none; } }
+
+  </style>
+
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v3h-3V6a2 2 0 0 1 2-2M6 4a2 2 0 0 0-2 2v10h9v2a2 2 0 0 0 4 0V8M4 16H2v2a2 2 0 0 0 2 2h11M7 9h6m-6 3h6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><rect x="8" y="3" width="9" height="17" rx="2" transform="rotate(12 12 12)"/><path d="m3 5-1 3m20 7-1 4"/></symbol>
+    <symbol id="i-tap" viewBox="0 0 48 48"><path d="M17 43h8a11 11 0 0 0 11-11v-6a3 3 0 0 0-6 0v-3a3 3 0 0 0-6 0v-3a3 3 0 0 0-6 0V8a4 4 0 0 0-8 0v19l-3-3a3.5 3.5 0 0 0-5 5l8 11a8 8 0 0 0 7 3z"/><path d="M18 23v5m6-5v5m6-3v5"/></symbol>
+  </svg>
+
+  <main class="phone">
+    <header class="brandbar">
+      <img class="brand" src="assets/brand.png" alt="BSTAR 博星">
+      <button class="sound-button icon-button" id="sound" aria-label="開啟音效" aria-pressed="false" title="開啟音效"><svg><use href="#i-muted"/></svg></button>
+    </header>
+    <section class="home" aria-labelledby="home-title">
+      <div class="keyart" aria-hidden="true"></div>
+      <div class="home-shade" aria-hidden="true"></div>
+      <div class="sparks" aria-hidden="true"></div>
+      <div class="home-copy">
+        <div class="festival-label" lang="en"><span></span>LUNAR NEW YEAR 2027<span></span></div>
+        <h1 id="home-title"><span class="hero-gold-text hero-title"><img alt="星運祈福" src="assets/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img alt="一籤啟鴻運" src="assets/subtitle-tw.png"></span><i></i></span></h1>
+        <p>搖一支靈籤 · 贏取專屬好運</p>
+        <button class="art-button home-cta" id="open-play"><img src="assets/btn-home-traditional.png" alt="立即搖籤"></button>
+      </div>
+    </section>
+    <footer class="footnav">
+      <button id="open-rules"><svg><use href="#i-scroll"/></svg>活動規則</button>
+    </footer>
+  </main>
+
+  <dialog id="overlay" aria-labelledby="panel-title">
+    <div class="panel">
+      <div class="panel-stars" aria-hidden="true"></div>
+      <button class="icon-button close" id="close" aria-label="關閉彈窗"><svg><use href="#i-close"/></svg></button>
+      <p class="panel-kicker" id="panel-kicker" lang="en"></p>
+      <h2 id="panel-title" tabindex="-1"></h2>
+      <div class="divider" aria-hidden="true"><i></i>✦<i></i></div>
+
+      <section id="play" hidden>
+        <div class="draw-stage" id="stage">
+          <div class="aura" aria-hidden="true"></div>
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="sparks" aria-hidden="true"></div>
+          <button id="cup" aria-label="輕點籤筒開始搖籤">
+            <img class="cup-image" src="assets/cup.webp" alt="插著五支金色靈籤的紅金籤筒">
+          </button>
+          <div class="tap-cue" aria-hidden="true"><span></span><svg><use href="#i-tap"/></svg></div>
+          <div class="winning-stick" id="winning-stick" aria-hidden="true"><i>✦</i><b></b><i>❖</i></div>
+        </div>
+        <p class="instruction" id="draw-instruction" aria-live="polite"></p>
+        <button class="art-button shake-cta" id="shake">
+          <img src="assets/btn-shake-traditional.png" alt="">
+          <span>開始搖籤</span>
+        </button>
+        <button class="quiet motion" id="motion" hidden><svg><use href="#i-motion"/></svg>啟用手機搖動</button>
+      </section>
+
+      <section id="result" hidden>
+        <div class="result-scene">
+          <article class="fortune-card" aria-label="靈籤結果卡">
+            <div class="card-type">博星新春靈籤</div>
+            <h3 id="card-name"></h3>
+            <div class="card-rule" aria-hidden="true">✦</div>
+            <p id="card-lines"></p>
+            <div class="seal" aria-hidden="true">納福</div>
+          </article>
+          <img class="result-foreground" src="assets/result-foreground.webp" alt="">
+          <a class="art-button lobby-cta" id="lobby" href="https://bstar.com" target="_blank" rel="noopener noreferrer"><img src="assets/btn-lobby-traditional.png" alt="進入遊戲大廳"></a>
+        </div>
+        <button class="art-button share-cta" id="share"><img src="assets/btn-share-traditional.png" alt="分享好運"></button>
+        <div class="share-fallback" id="share-fallback" hidden><label for="share-text">長按或選取文字，複製這份祝福</label><textarea id="share-text" readonly rows="3"></textarea></div>
+        <p class="feedback" id="feedback" role="status"></p>
+      </section>
+
+      <section id="rules" hidden>
+        <ol class="rules-list">
+          <li><strong>開啟祈福</strong><p>在首頁輕點「立即搖籤」，打開新春籤筒。</p></li>
+          <li><strong>搖動籤筒</strong><p>輕點籤筒或「開始搖籤」。支援搖動感應的手機，也可左右輕搖。</p></li>
+          <li><strong>揭曉靈籤</strong><p>每次都會以相同機率抽出五種靈籤中的一支。相同的靈籤也可能再次出現。</p></li>
+          <li><strong>分享好運</strong><p>揭籤後可分享這份新年祝福，或進入遊戲大廳。</p></li>
+        </ol>
+        <button class="art-button rules-cta" id="rules-play"><img src="assets/btn-home-traditional.png" alt="立即搖籤"></button>
+      </section>
+    </div>
+  </dialog>
+  <script>
+'use strict';
+
+const fortunes = [
+  { name: '吉', lines: ['星光相伴', '諸事順遂'] },
+  { name: '中吉', lines: ['時來運轉', '漸入佳境'] },
+  { name: '上吉', lines: ['福運相隨', '心想事成'] },
+  { name: '上上吉', lines: ['福星拱照', '萬事如意'] },
+  { name: '吉星高照', lines: ['星耀八方', '鴻運長伴'] }
+];
+const headings = {
+  play: ['FORTUNE STICKS', '搖動籤筒'],
+  result: ['YOUR FORTUNE', '你的新年靈籤'],
+  rules: ['HOW TO PLAY', '活動規則']
+};
+const $ = (id) => document.getElementById(id);
+const modal = $('overlay');
+const stage = $('stage');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let activePanel = '';
+let phase = 'idle';
+let selected = null;
+let timers = [];
+let audioContext;
+let motionGranted = false;
+let motionListening = false;
+let sensorSeen = false;
+let previousSample = null;
+let lastSwing = null;
+let motionMessage = '';
+let heroFlareTimer;
+
+function readStorage(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Keep the session playable in private storage modes. */ }
+}
+// Clear the retired collection from previous installations.
+try { localStorage.removeItem('bstar.fortune.collection.2027.v1'); } catch { /* Storage is optional. */ }
+let soundOn = readStorage('bstar.fortune.sound') === 'on';
+
+function refreshSoundButton() {
+  const label = soundOn ? '關閉音效' : '開啟音效';
+  $('sound').setAttribute('aria-label', label);
+  $('sound').setAttribute('title', label);
+  $('sound').setAttribute('aria-pressed', String(soundOn));
+  $('sound').querySelector('use').setAttribute('href', soundOn ? '#i-sound' : '#i-muted');
+}
+function unlockAudio() {
+  if (!soundOn) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audioContext ||= new Audio();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+  } catch { /* Sound is optional. */ }
+}
+function chime(notes) {
+  if (!soundOn || !audioContext || audioContext.state !== 'running') return;
+  const base = audioContext.currentTime;
+  notes.forEach((frequency, i) => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const start = base + i * .11;
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(.001, start);
+    gain.gain.exponentialRampToValueAtTime(.075, start + .02);
+    gain.gain.exponentialRampToValueAtTime(.001, start + .55);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + .56);
+  });
+}
+$('sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  writeStorage('bstar.fortune.sound', soundOn ? 'on' : 'off');
+  refreshSoundButton();
+  unlockAudio();
+  if (soundOn) chime([523.25, 783.99]);
+});
+
+function later(action, delay) {
+  timers.push(window.setTimeout(action, delay));
+}
+function stopMotion() {
+  window.removeEventListener('devicemotion', handleMotion);
+  motionListening = false;
+  previousSample = null;
+  lastSwing = null;
+}
+function stopDraw() {
+  timers.forEach(window.clearTimeout);
+  timers = [];
+  stopMotion();
+  stage.classList.remove('shaking', 'revealing');
+  phase = 'idle';
+}
+function supportsMotion() {
+  return Boolean(navigator.maxTouchPoints > 0 && window.isSecureContext && window.DeviceMotionEvent);
+}
+function needsPermission() {
+  return supportsMotion() && typeof window.DeviceMotionEvent.requestPermission === 'function';
+}
+function setPlayInstruction() {
+  if (phase !== 'idle') return;
+  $('draw-instruction').textContent = motionMessage || (sensorSeen || motionGranted
+    ? '左右輕搖手機，或輕點籤筒開始搖籤。'
+    : '輕點籤筒或下方按鈕，搖出你的新年靈籤。');
+}
+function listenForMotion() {
+  if (!supportsMotion() || motionListening || (needsPermission() && !motionGranted)) return;
+  previousSample = null;
+  lastSwing = null;
+  window.addEventListener('devicemotion', handleMotion, { passive: true });
+  motionListening = true;
+}
+function handleMotion(event) {
+  if (activePanel !== 'play' || phase !== 'idle' || document.hidden) return;
+  const a = event.accelerationIncludingGravity;
+  if (!a || ![a.x,a.y,a.z].every(Number.isFinite)) return;
+  if (!sensorSeen) { sensorSeen = true; setPlayInstruction(); }
+  const now = performance.now();
+  const values = [a.x, a.y, a.z];
+  const before = previousSample;
+  previousSample = { values, time: now };
+  if (!before || now - before.time > 230) { lastSwing = null; return; }
+  // Two opposite acceleration changes distinguish a shake from lifting the device.
+  const deltas = values.map((n, i) => n - before.values[i]);
+  const magnitude = Math.hypot(...deltas);
+  if (magnitude < 6) return;
+  if (lastSwing && now - lastSwing.time <= 650 && now - lastSwing.time >= 55) {
+    const dot = deltas.reduce((sum, n, i) => sum + n * lastSwing.deltas[i], 0);
+    if (dot < -0.35 * magnitude * lastSwing.magnitude) { startDraw(); return; }
+  }
+  if (!lastSwing || now - lastSwing.time > 55) lastSwing = { deltas, magnitude, time: now };
+}
+$('motion').addEventListener('click', async () => {
+  if (!needsPermission()) return;
+  let granted = false;
+  try { granted = await window.DeviceMotionEvent.requestPermission() === 'granted'; } catch { /* Tap remains available. */ }
+  motionGranted = granted;
+  if (!modal.open || activePanel !== 'play' || phase !== 'idle') return;
+  $('motion').hidden = true;
+  motionMessage = granted ? '' : '可輕點籤筒或「開始搖籤」抽取靈籤。';
+  if (granted) listenForMotion();
+  setPlayInstruction();
+});
+
+function showPanel(name) {
+  stopDraw();
+  activePanel = name;
+  modal.dataset.panel = name;
+  for (const id of Object.keys(headings)) $(id).hidden = id !== name;
+  const [kicker, title] = headings[name];
+  $('panel-kicker').textContent = kicker;
+  $('panel-title').textContent = title;
+  $('feedback').textContent = '';
+  $('share-fallback').hidden = true;
+  if (name === 'play') {
+    motionMessage = '';
+    $('cup').disabled = false;
+    $('shake').disabled = false;
+    $('shake').querySelector('span').textContent = '開始搖籤';
+    $('motion').hidden = !needsPermission() || motionGranted;
+    setPlayInstruction();
+    listenForMotion();
+  }
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+  $('panel-title').focus({ preventScroll: true });
+}
+function closePanel() {
+  stopDraw();
+  if (modal.open) modal.close();
+  activePanel = '';
+  selected = null;
+  $('card-name').textContent = '';
+  $('card-lines').textContent = '';
+  $('share-text').value = '';
+}
+modal.addEventListener('cancel', (event) => { event.preventDefault(); closePanel(); });
+modal.addEventListener('click', (event) => {
+  if (event.target !== modal) return;
+  const r = modal.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closePanel();
+});
+$('close').addEventListener('click', closePanel);
+function openPlay() { unlockAudio(); showPanel('play'); }
+['open-play','rules-play'].forEach(id => $(id).addEventListener('click', openPlay));
+$('open-rules').addEventListener('click', () => showPanel('rules'));
+
+function randomFortune() {
+  if (!window.crypto?.getRandomValues) return Math.floor(Math.random() * fortunes.length);
+  const maximum = 2 ** 32;
+  const limit = maximum - maximum % fortunes.length;
+  const sample = new Uint32Array(1);
+  do { window.crypto.getRandomValues(sample); } while (sample[0] >= limit);
+  return sample[0] % fortunes.length;
+}
+function startDraw() {
+  if (!modal.open || activePanel !== 'play' || phase !== 'idle') return;
+  phase = 'shaking';
+  unlockAudio();
+  stopMotion();
+  const index = randomFortune();
+  $('winning-stick').querySelector('b').textContent = fortunes[index].name;
+  $('cup').disabled = true;
+  $('shake').disabled = true;
+  $('motion').hidden = true;
+  $('shake').querySelector('span').textContent = '正在搖籤…';
+  $('draw-instruction').textContent = '籤筒搖動，好運將至…';
+  stage.classList.add('shaking');
+  chime([392, 493.88]);
+  const quick = reducedMotion.matches;
+  later(() => {
+    phase = 'revealing';
+    stage.classList.replace('shaking','revealing');
+    $('draw-instruction').textContent = '靈籤已出，正在解籤…';
+    $('shake').querySelector('span').textContent = '正在解籤…';
+    chime([587.33, 739.99]);
+  }, quick ? 100 : 1000);
+  later(() => {
+    showFortune(index);
+    chime([523.25, 659.25, 783.99, 1046.5]);
+  }, quick ? 330 : 2400);
+}
+$('cup').addEventListener('click', startDraw);
+$('shake').addEventListener('click', startDraw);
+
+function showFortune(index) {
+  selected = index;
+  const fortune = fortunes[index];
+  $('card-name').textContent = fortune.name;
+  $('card-lines').textContent = fortune.lines.join('\n');
+  showPanel('result');
+}
+$('share').addEventListener('click', async () => {
+  if (selected === null) return;
+  const fortune = fortunes[selected];
+  const text = '我在 BSTAR 星運祈福抽到了「' + fortune.name + '」！' + fortune.lines.join('，') + '。祝你新年好運！';
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ title: 'BSTAR 星運祈福', text }); return; }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
+    $('feedback').textContent = '已複製籤文，可以分享給好友。';
+  } catch {
+    if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
+    $('share-text').value = text;
+    $('share-fallback').hidden = false;
+    $('share-text').focus();
+    $('share-text').select();
+  }
+});
+function decorateStars() {
+  const starField = document.querySelector('.panel-stars');
+  for (let i = 0; i < 43; i++) {
+    const star = document.createElement('i');
+    const big = i % 7 === 0;
+    star.style.setProperty('--x', ((i * 67 + 13) % 98) + '%');
+    star.style.setProperty('--y', ((i * 31 + 6) % 96) + '%');
+    star.style.setProperty('--size', (big ? 9 + i % 6 : 2 + i % 3) + 'px');
+    star.style.setProperty('--t', (1.8 + i % 3) + 's');
+    star.style.setProperty('--d', -(i % 7) + 's');
+    if (i % 7 === 2) {
+      star.style.setProperty('--star-scale-small', '.48');
+      star.style.setProperty('--star-scale-mid', '1');
+      star.style.setProperty('--star-scale-large', '1.7');
+    }
+    starField.append(star);
+  }
+  document.querySelectorAll('.sparks').forEach((field) => {
+    const homeField = field.closest('.home');
+    const count = homeField ? 22 : 14;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('i');
+      const lowerHeroStar = homeField && i >= 14;
+      dot.className = lowerHeroStar ? 'spark lower-hero-spark' : 'spark';
+      dot.style.setProperty('--s', (i % 3 + 1) + 'px');
+      dot.style.setProperty('--x', (lowerHeroStar
+        ? (i % 2 === 0 ? 4 + (i * 3) % 8 : 88 + (i * 5) % 8)
+        : (i * 37 + 7) % 98) + '%');
+      dot.style.setProperty('--y', (lowerHeroStar
+        ? 72 + (i * 17) % 24
+        : (i * 23 + 7) % 74) + '%');
+      dot.style.setProperty('--d', -(i % 6) + 's');
+      dot.style.setProperty('--t', (3.7 + i % 3) + 's');
+      if (lowerHeroStar) {
+        dot.style.setProperty('--drift-x1', (Math.random() * 24 - 12) + 'px');
+        dot.style.setProperty('--drift-y1', (Math.random() * 32 - 16) + 'px');
+        dot.style.setProperty('--drift-x2', (Math.random() * 24 - 12) + 'px');
+        dot.style.setProperty('--drift-y2', (Math.random() * 32 - 16) + 'px');
+        dot.style.setProperty('--d', (-Math.random() * 8) + 's');
+        dot.style.setProperty('--t', (5.2 + Math.random() * 3.8) + 's');
+      }
+      if (i % 5 === 2) {
+        dot.style.setProperty('--star-scale-small', '.48');
+        dot.style.setProperty('--star-scale-mid', '1');
+        dot.style.setProperty('--star-scale-large', '1.7');
+      }
+      field.append(dot);
+    }
+  });
+}
+function animateHeroFlares() {
+  const heroText = [...document.querySelectorAll('.hero-gold-text')];
+  if (reducedMotion.matches || !heroText.length) return;
+  const moveFlare = () => {
+    if (reducedMotion.matches) return;
+    if (!document.hidden) {
+      heroText.forEach((text) => {
+        text.style.setProperty('--flare-x', (5 + Math.random() * 90) + '%');
+        text.style.setProperty('--flare-y', (5 + Math.random() * 90) + '%');
+      });
+    }
+    heroFlareTimer = window.setTimeout(moveFlare, document.hidden ? 1000 : 4200 + Math.random() * 1800);
+  };
+  heroFlareTimer = window.setTimeout(moveFlare, 700);
+}
+window.addEventListener('pagehide', () => {
+  closePanel();
+  window.clearTimeout(heroFlareTimer);
+});
+refreshSoundButton();
+decorateStars();
+animateHeroFlares();
+
+  </script>
+</body>
+</html>
