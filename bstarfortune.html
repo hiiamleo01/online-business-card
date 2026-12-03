@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#24102f">
   <meta name="description" content="BSTAR 博星新春祈福。搖動籤筒，揭曉你的新年靈籤。">
   <title>星運祈福 · 一籤啟鴻運 | BSTAR 博星</title>
-  <link rel="icon" href="assets/favicon.png">
-  <link rel="preload" as="image" href="assets/hero1.webp">
+  <link rel="icon" href="bstarfortune/favicon.png">
+  <link rel="preload" as="image" href="bstarfortune/hero1.webp">
   <style>
 :root {
   color-scheme: dark;
@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px sol
 svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 52% 45%,#4b2a51 0%,#28172f 36%,#140e1d 73%,#100a18); }
-.sky::before { content: ""; position: absolute; inset: 0; opacity: .72; background-image: url("assets/stardust.png"); background-size: 680px 680px; }
+.sky::before { content: ""; position: absolute; inset: 0; opacity: .72; background-image: url("bstarfortune/stardust.png"); background-size: 680px 680px; }
 .phone { isolation: isolate; position: relative; width: min(100%, 430px); margin: 0 auto; min-height: 600px; height: min(100svh, 940px); display: flex; flex-direction: column; overflow: hidden; background: #25112f; box-shadow: 0 12px 90px #08041099, 0 0 0 1px #d7b48045; }
 .brandbar { position: relative; z-index: 1; flex: 0 0 auto; height: calc(53px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 21px 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9af655e; background: linear-gradient(110deg,#291331,#291134 55%,#35173c); }
 .brand { width: 109px; height: auto; display: block; }
@@ -39,7 +39,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .sound-button[aria-pressed="true"] { color: #ffe1a0; background: #ffffff10; }
 .home { position: relative; isolation: isolate; flex: 1; display: flex; align-items: end; overflow: hidden; background: linear-gradient(160deg,#512445,#301436 66%,#1a0b23); }
 .keyart, .home-shade, .sparks { position: absolute; inset: 0; pointer-events: none; }
-.keyart { bottom: auto; aspect-ratio: 2/3; width: 100%; background: url("assets/hero1.webp") top center / 100% 100% no-repeat; mask-image: linear-gradient(180deg,black 70%,transparent 100%); z-index: -3; }
+.keyart { bottom: auto; aspect-ratio: 2/3; width: 100%; background: url("bstarfortune/hero1.webp") top center / 100% 100% no-repeat; mask-image: linear-gradient(180deg,black 70%,transparent 100%); z-index: -3; }
 .home-shade { z-index: -2; background: linear-gradient(180deg,transparent 43%,#21112b08 53%,#210c2b66 63%,#1e0b29ed 82%,#1a0b23 100%); }
 .home-copy { position: relative; width: 100%; margin: 0 auto; padding: 0 30px clamp(18px,3svh,30px); text-align: center; }
 .festival-label { color: #ffe2a5; display: flex; align-items: center; justify-content: center; gap: 11px; font: 600 0.7rem/1.3 Georgia,serif; letter-spacing: .24em; text-shadow: 0 1px 5px #2e123c; }
@@ -54,8 +54,8 @@ h1 { margin: 7px 0 0; line-height: 1; }
 .hero-subtitle { width: min(39%, 134px); flex: none; }
 .hero-subtitle img { width: 100%; height: auto; display: block; filter: drop-shadow(0 1px 2px #54111b); animation: hero-subtitle-bloom 4.6s ease-in-out -1.3s infinite alternate; }
 .hero-gold-text::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: .92; background: radial-gradient(ellipse at center,#fff 0%,#fff7cd 7%,#ffe27c 16%,#ffc744a8 30%,transparent 65%) no-repeat; background-size: 42% 120%; background-position: var(--flare-x,50%) var(--flare-y,50%); transition: background-position 2.4s ease-in-out; animation: hero-flare-glow 3.4s ease-in-out infinite alternate; -webkit-mask-size: 100% 100%; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; mask-size: 100% 100%; mask-position: center; mask-repeat: no-repeat; }
-.hero-title::after { -webkit-mask-image: url("assets/title-tw.png"); mask-image: url("assets/title-tw.png"); }
-.hero-subtitle::after { -webkit-mask-image: url("assets/subtitle-tw.png"); mask-image: url("assets/subtitle-tw.png"); }
+.hero-title::after { -webkit-mask-image: url("bstarfortune/title-tw.png"); mask-image: url("bstarfortune/title-tw.png"); }
+.hero-subtitle::after { -webkit-mask-image: url("bstarfortune/subtitle-tw.png"); mask-image: url("bstarfortune/subtitle-tw.png"); }
 @keyframes hero-flare-glow { from { opacity: .24; } to { opacity: .9; } }
 @keyframes hero-title-bloom {
   from { filter: brightness(1) drop-shadow(0 2px 2px #4e162d) drop-shadow(0 0 12px #56231b85); }
@@ -161,7 +161,7 @@ dialog[open] { animation: appear .26s ease-out; }
 .shake-cta:disabled span { inset: 0; width: 100%; height: 100%; display: grid; place-items: center; clip-path: none; font: 700 1.2rem var(--serif); color: #ffe8ad; }
 .panel { padding: 24px 15px 20px; background: radial-gradient(ellipse at 55% 42%,#452149aa,transparent 73%),linear-gradient(145deg,#38203e,#2f1839 65%,#25122f); }
 .panel::before { z-index: 1; }
-.panel-stars { position: absolute; inset: 7px; border-radius: 14px; overflow: hidden; z-index: -1; pointer-events: none; background: url("assets/stardust.png") 40% 20% / 322px; }
+.panel-stars { position: absolute; inset: 7px; border-radius: 14px; overflow: hidden; z-index: -1; pointer-events: none; background: url("bstarfortune/stardust.png") 40% 20% / 322px; }
 .panel-stars i { --star-scale-small: .82; --star-scale-mid: .94; --star-scale-large: 1; position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); display: block; filter: drop-shadow(0 0 4px #fbb253); animation: gilded-star var(--t) ease-in-out var(--d) infinite alternate; }
 .panel-stars i::before { content: ""; position: absolute; inset: 0; background: #ffe7a7; clip-path: polygon(50% 0,56% 42%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 42%); }
 @keyframes gilded-star {
@@ -205,7 +205,7 @@ dialog[data-panel="result"] .divider { margin: 5px 0 3px; }
 dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-index: -2; top: 41%; left: 50%; width: 250%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; opacity: .42; background: repeating-conic-gradient(from 0deg,transparent 0deg 5deg,#f5d27666 8deg,#fff1bd 11deg,#f5d27666 14deg,transparent 17deg 22deg); -webkit-mask: radial-gradient(circle,transparent 0 3%,#000 8% 18%,transparent 27%); mask: radial-gradient(circle,transparent 0 3%,#000 8% 18%,transparent 27%); filter: drop-shadow(0 0 8px #f4c252); animation: gold-rays-rotate 18s linear infinite; }
 .result-scene { position: relative; width: 100%; aspect-ratio: 872/1035; container-type: inline-size; isolation: isolate; }
 @keyframes gold-rays-rotate { to { transform: translate(-50%,-50%) rotate(360deg); } }
-.fortune-card { position: absolute; z-index: 1; isolation: isolate; top: 0; left: 16.4%; width: 67%; height: 85.5%; color: #70301e; font: 500 1rem var(--serif); background: url("assets/card.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 5px #d2953d28); }
+.fortune-card { position: absolute; z-index: 1; isolation: isolate; top: 0; left: 16.4%; width: 67%; height: 85.5%; color: #70301e; font: 500 1rem var(--serif); background: url("bstarfortune/card.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 5px #d2953d28); }
 .card-type,.fortune-card h3,.card-rule,.fortune-card p,.seal { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
 .card-type { top: 12%; letter-spacing: .14em; color: #8a4826; font-size: clamp(.69rem,3.35cqw,.86rem); }
 .fortune-card h3 { top: 18%; color: #b72820; font-size: 9.8cqw; line-height: 1.3; font-weight: 700; text-shadow: 0 1px #ffefbd; }
@@ -240,7 +240,7 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
 
   <main class="phone">
     <header class="brandbar">
-      <img class="brand" src="assets/brand.png" alt="BSTAR 博星">
+      <img class="brand" src="bstarfortune/brand.png" alt="BSTAR 博星">
       <button class="sound-button icon-button" id="sound" aria-label="開啟音效" aria-pressed="false" title="開啟音效"><svg><use href="#i-muted"/></svg></button>
     </header>
     <section class="home" aria-labelledby="home-title">
@@ -249,9 +249,9 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
       <div class="sparks" aria-hidden="true"></div>
       <div class="home-copy">
         <div class="festival-label" lang="en"><span></span>LUNAR NEW YEAR 2027<span></span></div>
-        <h1 id="home-title"><span class="hero-gold-text hero-title"><img alt="星運祈福" src="assets/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img alt="一籤啟鴻運" src="assets/subtitle-tw.png"></span><i></i></span></h1>
+        <h1 id="home-title"><span class="hero-gold-text hero-title"><img alt="星運祈福" src="bstarfortune/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img alt="一籤啟鴻運" src="bstarfortune/subtitle-tw.png"></span><i></i></span></h1>
         <p>搖一支靈籤 · 贏取專屬好運</p>
-        <button class="art-button home-cta" id="open-play"><img src="assets/btn-home-traditional.png" alt="立即搖籤"></button>
+        <button class="art-button home-cta" id="open-play"><img src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
       </div>
     </section>
     <footer class="footnav">
@@ -273,14 +273,14 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
           <div class="orbit" aria-hidden="true"></div>
           <div class="sparks" aria-hidden="true"></div>
           <button id="cup" aria-label="輕點籤筒開始搖籤">
-            <img class="cup-image" src="assets/cup.webp" alt="插著五支金色靈籤的紅金籤筒">
+            <img class="cup-image" src="bstarfortune/cup.webp" alt="插著五支金色靈籤的紅金籤筒">
           </button>
           <div class="tap-cue" aria-hidden="true"><span></span><svg><use href="#i-tap"/></svg></div>
           <div class="winning-stick" id="winning-stick" aria-hidden="true"><i>✦</i><b></b><i>❖</i></div>
         </div>
         <p class="instruction" id="draw-instruction" aria-live="polite"></p>
         <button class="art-button shake-cta" id="shake">
-          <img src="assets/btn-shake-traditional.png" alt="">
+          <img src="bstarfortune/btn-shake-traditional.png" alt="">
           <span>開始搖籤</span>
         </button>
         <button class="quiet motion" id="motion" hidden><svg><use href="#i-motion"/></svg>啟用手機搖動</button>
@@ -295,10 +295,10 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
             <p id="card-lines"></p>
             <div class="seal" aria-hidden="true">納福</div>
           </article>
-          <img class="result-foreground" src="assets/result-foreground.webp" alt="">
-          <a class="art-button lobby-cta" id="lobby" href="https://bstar.com" target="_blank" rel="noopener noreferrer"><img src="assets/btn-lobby-traditional.png" alt="進入遊戲大廳"></a>
+          <img class="result-foreground" src="bstarfortune/result-foreground.webp" alt="">
+          <a class="art-button lobby-cta" id="lobby" href="https://bstar.com" target="_blank" rel="noopener noreferrer"><img src="bstarfortune/btn-lobby-traditional.png" alt="進入遊戲大廳"></a>
         </div>
-        <button class="art-button share-cta" id="share"><img src="assets/btn-share-traditional.png" alt="分享好運"></button>
+        <button class="art-button share-cta" id="share"><img src="bstarfortune/btn-share-traditional.png" alt="分享好運"></button>
         <div class="share-fallback" id="share-fallback" hidden><label for="share-text">長按或選取文字，複製這份祝福</label><textarea id="share-text" readonly rows="3"></textarea></div>
         <p class="feedback" id="feedback" role="status"></p>
       </section>
@@ -310,7 +310,7 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
           <li><strong>揭曉靈籤</strong><p>每次都會以相同機率抽出五種靈籤中的一支。相同的靈籤也可能再次出現。</p></li>
           <li><strong>分享好運</strong><p>揭籤後可分享這份新年祝福，或進入遊戲大廳。</p></li>
         </ol>
-        <button class="art-button rules-cta" id="rules-play"><img src="assets/btn-home-traditional.png" alt="立即搖籤"></button>
+        <button class="art-button rules-cta" id="rules-play"><img src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
       </section>
     </div>
   </dialog>
