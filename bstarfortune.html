@@ -241,7 +241,7 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
   <main class="phone">
     <header class="brandbar">
       <img class="brand" src="bstarfortune/brand.png" alt="BSTAR 博星">
-      <button class="sound-button icon-button" id="sound" aria-label="開啟音效" aria-pressed="false" title="開啟音效"><svg><use href="#i-muted"/></svg></button>
+      <button class="sound-button icon-button" id="sound" aria-label="關閉音效" aria-pressed="true" title="關閉音效"><svg><use href="#i-sound"/></svg></button>
     </header>
     <section class="home" aria-labelledby="home-title">
       <div class="keyart" aria-hidden="true"></div>
@@ -354,7 +354,8 @@ function writeStorage(key, value) {
 }
 // Clear the retired collection from previous installations.
 try { localStorage.removeItem('bstar.fortune.collection.2027.v1'); } catch { /* Storage is optional. */ }
-let soundOn = readStorage('bstar.fortune.sound') === 'on';
+const savedSound = readStorage('bstar.fortune.sound');
+let soundOn = savedSound === null ? true : savedSound === 'on';
 
 function refreshSoundButton() {
   const label = soundOn ? '關閉音效' : '開啟音效';
