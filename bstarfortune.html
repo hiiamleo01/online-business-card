@@ -354,7 +354,7 @@ function writeStorage(key, value) {
 try { localStorage.removeItem('bstar.fortune.collection.2027.v1'); } catch { /* Storage is optional. */ }
 let soundOn = true;
 const bgMusic = $('bg-music');
-bgMusic.volume = .5;
+bgMusic.volume = .2;
 bgMusic.muted = false;
 
 function refreshSoundButton() {
@@ -368,7 +368,7 @@ function refreshSoundButton() {
 }
 function startBackgroundMusic() {
   if (!soundOn) return;
-  bgMusic.volume = .5;
+  bgMusic.volume = .2;
   bgMusic.muted = false;
   bgMusic.play().catch(() => {});
 }
