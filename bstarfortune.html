@@ -31,9 +31,14 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .sky::before { content: ""; position: absolute; inset: 0; opacity: .72; background-image: url("bstarfortune/stardust.png"); background-size: 680px 680px; }
 .phone { isolation: isolate; position: relative; width: min(100%, 430px); margin: 0 auto; min-height: 600px; height: min(100svh, 940px); display: flex; flex-direction: column; overflow: hidden; background: #25112f; box-shadow: 0 12px 90px #08041099, 0 0 0 1px #d7b48045; }
 .brandbar { position: relative; z-index: 1; flex: 0 0 auto; height: calc(53px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 21px 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9af655e; background: linear-gradient(110deg,#291331,#291134 55%,#35173c); }
+.header-controls { display: flex; align-items: center; gap: 7px; }
 .brand { width: 109px; height: auto; display: block; }
 .icon-button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; color: #e8cea3; border-radius: 50%; }
 .icon-button svg { width: 19px; height: 19px; }
+.language-switch { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #6c6250; border-radius: 7px; background: #101923; box-shadow: inset 0 1px 3px #0009; }
+.language-switch button { display: grid; place-items: center; width: 31px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 4px; color: #e5d4ae; font: 600 1rem/1 var(--serif); background: transparent; }
+.language-switch button[aria-pressed="true"] { border-color: #f3d9a1; color: #241a0d; background: linear-gradient(145deg,#fff1bf,#e1bd78 55%,#c89b52); box-shadow: inset 0 1px 1px #fff8,0 1px 3px #0008; }
+.language-switch button:focus-visible { outline: 2px solid #fff1b6; outline-offset: 2px; }
 .sound-button { border: 1px solid #d2ac734f; height: 32px; width: 32px; }
 .sound-button::after { content: ""; position: absolute; width: 44px; height: 44px; }
 .sound-button[aria-pressed="true"] { color: #ffe1a0; background: #ffffff10; }
@@ -71,6 +76,8 @@ h1 { margin: 7px 0 0; line-height: 1; }
 .hero-gold-text::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: .92; background: radial-gradient(ellipse at center,#fff 0%,#fff7cd 7%,#ffe27c 16%,#ffc744a8 30%,transparent 65%) no-repeat; background-size: 42% 120%; background-position: var(--flare-x,50%) var(--flare-y,50%); transition: background-position 2.4s ease-in-out; animation: hero-flare-glow 3.4s ease-in-out infinite alternate; -webkit-mask-size: 100% 100%; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; mask-size: 100% 100%; mask-position: center; mask-repeat: no-repeat; }
 .hero-title::after { -webkit-mask-image: url("bstarfortune/title-tw.png"); mask-image: url("bstarfortune/title-tw.png"); }
 .hero-subtitle::after { -webkit-mask-image: url("bstarfortune/subtitle-tw.png"); mask-image: url("bstarfortune/subtitle-tw.png"); }
+body[data-language="cn"] .hero-title::after { -webkit-mask-image: url("bstarfortune/title.png"); mask-image: url("bstarfortune/title.png"); }
+body[data-language="cn"] .hero-subtitle::after { -webkit-mask-image: url("bstarfortune/subtitle.png"); mask-image: url("bstarfortune/subtitle.png"); }
 @keyframes hero-flare-glow { from { opacity: .24; } to { opacity: .9; } }
 @keyframes hero-title-bloom {
   from { filter: brightness(1) drop-shadow(0 2px 2px #4e162d) drop-shadow(0 0 12px #56231b85); }
@@ -258,7 +265,13 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
   <main class="phone">
     <header class="brandbar">
       <img class="brand" src="bstarfortune/brand.png" alt="BSTAR 博星">
-      <button class="sound-button icon-button" id="sound" aria-label="關閉音效" aria-pressed="true" title="關閉音效"><svg><use href="#i-sound"/></svg></button>
+      <div class="header-controls">
+        <div class="language-switch" id="language-toggle" role="group" aria-label="語言">
+          <button id="language-tw" type="button" data-language="tw" aria-label="繁體中文" aria-pressed="true">繁</button>
+          <button id="language-cn" type="button" data-language="cn" aria-label="简体中文" aria-pressed="false">简</button>
+        </div>
+        <button class="sound-button icon-button" id="sound" aria-label="關閉音效" aria-pressed="true" title="關閉音效"><svg><use href="#i-sound"/></svg></button>
+      </div>
     </header>
     <section class="home" aria-labelledby="home-title">
       <div class="keyart" aria-hidden="true"></div>
@@ -267,13 +280,13 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
       <div class="coin-rain" aria-hidden="true"><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i></div>
       <div class="home-copy">
         <div class="festival-label" lang="en"><span></span>LUNAR NEW YEAR 2027<span></span></div>
-        <h1 id="home-title"><span class="hero-gold-text hero-title"><img alt="星運祈福" src="bstarfortune/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img alt="一籤啟鴻運" src="bstarfortune/subtitle-tw.png"></span><i></i></span></h1>
-        <p>搖一支靈籤 · 贏取專屬好運</p>
-        <button class="art-button home-cta" id="open-play"><img src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
+        <h1 id="home-title"><span class="hero-gold-text hero-title"><img id="hero-title-image" alt="星運祈福" src="bstarfortune/title-tw.png"></span><span class="subtitle"><i></i><span class="hero-gold-text hero-subtitle"><img id="hero-subtitle-image" alt="一籤啟鴻運" src="bstarfortune/subtitle-tw.png"></span><i></i></span></h1>
+        <p id="home-copy-line">搖一支靈籤 · 贏取專屬好運</p>
+        <button class="art-button home-cta" id="open-play"><img data-language-art="home" src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
       </div>
     </section>
     <footer class="footnav">
-      <button id="open-rules"><svg><use href="#i-scroll"/></svg>活動規則</button>
+      <button id="open-rules"><svg><use href="#i-scroll"/></svg><span id="open-rules-label">活動規則</span></button>
     </footer>
   </main>
 
@@ -291,44 +304,44 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
           <div class="orbit" aria-hidden="true"></div>
           <div class="sparks" aria-hidden="true"></div>
           <button id="cup" aria-label="輕點籤筒開始搖籤">
-            <img class="cup-image" src="bstarfortune/cup.webp" alt="插著五支金色靈籤的紅金籤筒">
+            <img class="cup-image" id="cup-image" src="bstarfortune/cup.webp" alt="插著五支金色靈籤的紅金籤筒">
           </button>
           <div class="tap-cue" aria-hidden="true"><span></span><svg><use href="#i-tap"/></svg></div>
           <div class="winning-stick" id="winning-stick" aria-hidden="true"><i>✦</i><b></b><i>❖</i></div>
         </div>
         <p class="instruction" id="draw-instruction" aria-live="polite"></p>
         <button class="art-button shake-cta" id="shake">
-          <img src="bstarfortune/btn-shake-traditional.png" alt="">
-          <span>開始搖籤</span>
+          <img data-language-art="shake" src="bstarfortune/btn-shake-traditional.png" alt="">
+          <span id="shake-label">開始搖籤</span>
         </button>
-        <button class="quiet motion" id="motion" hidden><svg><use href="#i-motion"/></svg>啟用手機搖動</button>
+        <button class="quiet motion" id="motion" hidden><svg><use href="#i-motion"/></svg><span id="motion-label">啟用手機搖動</span></button>
       </section>
 
       <section id="result" hidden>
         <div class="result-scene">
-          <article class="fortune-card" aria-label="靈籤結果卡">
-            <div class="card-type">博星新春靈籤</div>
+          <article class="fortune-card" id="fortune-card" aria-label="靈籤結果卡">
+            <div class="card-type" id="card-type">博星新春靈籤</div>
             <h3 id="card-name"></h3>
             <div class="card-rule" aria-hidden="true">✦</div>
             <p id="card-lines"></p>
-            <div class="seal" aria-hidden="true">納福</div>
+            <div class="seal" id="seal" aria-hidden="true">納福</div>
           </article>
           <img class="result-foreground" src="bstarfortune/result-foreground.webp" alt="">
-          <a class="art-button lobby-cta" id="lobby" href="https://bstar.com" target="_blank" rel="noopener noreferrer"><img src="bstarfortune/btn-lobby-traditional.png" alt="進入遊戲大廳"></a>
+          <a class="art-button lobby-cta" id="lobby" href="https://bstar.com" target="_blank" rel="noopener noreferrer"><img data-language-art="lobby" src="bstarfortune/btn-lobby-traditional.png" alt="進入遊戲大廳"></a>
         </div>
-        <button class="art-button share-cta" id="share"><img src="bstarfortune/btn-share-traditional.png" alt="分享好運"></button>
-        <div class="share-fallback" id="share-fallback" hidden><label for="share-text">長按或選取文字，複製這份祝福</label><textarea id="share-text" readonly rows="3"></textarea></div>
+        <button class="art-button share-cta" id="share"><img data-language-art="share" src="bstarfortune/btn-share-traditional.png" alt="分享好運"></button>
+        <div class="share-fallback" id="share-fallback" hidden><label id="share-fallback-label" for="share-text">長按或選取文字，複製這份祝福</label><textarea id="share-text" readonly rows="3"></textarea></div>
         <p class="feedback" id="feedback" role="status"></p>
       </section>
 
       <section id="rules" hidden>
         <ol class="rules-list">
-          <li><strong>開啟祈福</strong><p>在首頁輕點「立即搖籤」，打開新春籤筒。</p></li>
-          <li><strong>搖動籤筒</strong><p>輕點籤筒或「開始搖籤」。支援搖動感應的手機，也可左右輕搖。</p></li>
-          <li><strong>揭曉靈籤</strong><p>每次都會以相同機率抽出五種靈籤中的一支。相同的靈籤也可能再次出現。</p></li>
-          <li><strong>分享好運</strong><p>揭籤後可分享這份新年祝福，或進入遊戲大廳。</p></li>
+          <li><strong data-i18n="rule1Title">開啟祈福</strong><p data-i18n="rule1Body">在首頁輕點「立即搖籤」，打開新春籤筒。</p></li>
+          <li><strong data-i18n="rule2Title">搖動籤筒</strong><p data-i18n="rule2Body">輕點籤筒或「開始搖籤」。支援搖動感應的手機，也可左右輕搖。</p></li>
+          <li><strong data-i18n="rule3Title">揭曉靈籤</strong><p data-i18n="rule3Body">每次都會以相同機率抽出五種靈籤中的一支。相同的靈籤也可能再次出現。</p></li>
+          <li><strong data-i18n="rule4Title">分享好運</strong><p data-i18n="rule4Body">揭籤後可分享這份新年祝福，或進入遊戲大廳。</p></li>
         </ol>
-        <button class="art-button rules-cta" id="rules-play"><img src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
+        <button class="art-button rules-cta" id="rules-play"><img data-language-art="home" src="bstarfortune/btn-home-traditional.png" alt="立即搖籤"></button>
       </section>
     </div>
   </dialog>
@@ -336,17 +349,111 @@ dialog[data-panel="result"] .panel::after { content: ""; position: absolute; z-i
 'use strict';
 
 const fortunes = [
-  { name: '吉', lines: ['星光相伴', '諸事順遂'] },
-  { name: '中吉', lines: ['時來運轉', '漸入佳境'] },
-  { name: '上吉', lines: ['福運相隨', '心想事成'] },
-  { name: '上上吉', lines: ['福星拱照', '萬事如意'] },
-  { name: '吉星高照', lines: ['星耀八方', '鴻運長伴'] }
+  { name: '吉', lines: { tw: ['星光相伴', '諸事順遂'], cn: ['星光相伴', '诸事顺遂'] } },
+  { name: '中吉', lines: { tw: ['時來運轉', '漸入佳境'], cn: ['时来运转', '渐入佳境'] } },
+  { name: '上吉', lines: { tw: ['福運相隨', '心想事成'], cn: ['福运相随', '心想事成'] } },
+  { name: '上上吉', lines: { tw: ['福星拱照', '萬事如意'], cn: ['福星拱照', '万事如意'] } },
+  { name: '吉星高照', lines: { tw: ['星耀八方', '鴻運長伴'], cn: ['星耀八方', '鸿运长伴'] } }
 ];
 const headings = {
-  play: ['FORTUNE STICKS', '搖動籤筒'],
-  result: ['YOUR FORTUNE', '你的新年靈籤'],
-  rules: ['HOW TO PLAY', '活動規則']
+  tw: {
+    play: ['FORTUNE STICKS', '搖動籤筒'],
+    result: ['YOUR FORTUNE', '你的新年靈籤'],
+    rules: ['HOW TO PLAY', '活動規則']
+  },
+  cn: {
+    play: ['FORTUNE STICKS', '摇动签筒'],
+    result: ['YOUR FORTUNE', '你的新年灵签'],
+    rules: ['HOW TO PLAY', '活动规则']
+  }
 };
+const translations = {
+  tw: {
+    pageTitle: '星運祈福 · 一籤啟鴻運 | BSTAR 博星',
+    pageDescription: 'BSTAR 博星新春祈福。搖動籤筒，揭曉你的新年靈籤。',
+    languageGroup: '語言',
+    traditionalLanguage: '繁體中文',
+    simplifiedLanguage: '簡體中文',
+    soundOn: '關閉音效',
+    soundOff: '開啟音效',
+    homeCopy: '搖一支靈籤 · 贏取專屬好運',
+    homeButton: '立即搖籤',
+    rulesButton: '活動規則',
+    close: '關閉彈窗',
+    cupButton: '輕點籤筒開始搖籤',
+    cupAlt: '插著五支金色靈籤的紅金籤筒',
+    shakeButton: '開始搖籤',
+    shaking: '正在搖籤…',
+    motionButton: '啟用手機搖動',
+    drawInitial: '輕點籤筒或下方按鈕，搖出你的新年靈籤。',
+    drawMotion: '左右輕搖手機，或輕點籤筒開始搖籤。',
+    motionDenied: '可輕點籤筒或「開始搖籤」抽取靈籤。',
+    drawing: '籤筒搖動，好運將至…',
+    revealing: '靈籤已出，正在解籤…',
+    cardType: '博星新春靈籤',
+    seal: '納福',
+    lobbyButton: '進入遊戲大廳',
+    shareButton: '分享好運',
+    shareFallback: '長按或選取文字，複製這份祝福',
+    copied: '已複製籤文，可以分享給好友。',
+    shareText: '我在 BSTAR 星運祈福抽到了「{name}」！{lines}。祝你新年好運！',
+    shareTitle: 'BSTAR 星運祈福',
+    rule1Title: '開啟祈福',
+    rule1Body: '在首頁輕點「立即搖籤」，打開新春籤筒。',
+    rule2Title: '搖動籤筒',
+    rule2Body: '輕點籤筒或「開始搖籤」。支援搖動感應的手機，也可左右輕搖。',
+    rule3Title: '揭曉靈籤',
+    rule3Body: '每次都會以相同機率抽出五種靈籤中的一支。相同的靈籤也可能再次出現。',
+    rule4Title: '分享好運',
+    rule4Body: '揭籤後可分享這份新年祝福，或進入遊戲大廳。'
+  },
+  cn: {
+    pageTitle: '星运祈福 · 一签启鸿运 | BSTAR 博星',
+    pageDescription: 'BSTAR 博星新春祈福。摇动签筒，揭晓你的新年灵签。',
+    languageGroup: '语言',
+    traditionalLanguage: '繁体中文',
+    simplifiedLanguage: '简体中文',
+    soundOn: '关闭音效',
+    soundOff: '开启音效',
+    homeCopy: '摇一支灵签 · 赢取专属好运',
+    homeButton: '立即摇签',
+    rulesButton: '活动规则',
+    close: '关闭弹窗',
+    cupButton: '轻点签筒开始摇签',
+    cupAlt: '插着五支金色灵签的红金签筒',
+    shakeButton: '开始摇签',
+    shaking: '正在摇签…',
+    motionButton: '启用手机摇动',
+    drawInitial: '轻点签筒或下方按钮，摇出你的新年灵签。',
+    drawMotion: '左右轻摇手机，或轻点签筒开始摇签。',
+    motionDenied: '可轻点签筒或“开始摇签”抽取灵签。',
+    drawing: '签筒摇动，好运将至…',
+    revealing: '灵签已出，正在解签…',
+    cardType: '博星新春灵签',
+    seal: '纳福',
+    lobbyButton: '进入游戏大厅',
+    shareButton: '分享好运',
+    shareFallback: '长按或选取文字，复制这份祝福',
+    copied: '已复制签文，可以分享给好友。',
+    shareText: '我在 BSTAR 星运祈福抽到了“{name}”！{lines}。祝你新年好运！',
+    shareTitle: 'BSTAR 星运祈福',
+    rule1Title: '开启祈福',
+    rule1Body: '在首页轻点“立即摇签”，打开新春签筒。',
+    rule2Title: '摇动签筒',
+    rule2Body: '轻点签筒或“开始摇签”。支持摇动感应的手机，也可左右轻摇。',
+    rule3Title: '揭晓灵签',
+    rule3Body: '每次都会以相同概率抽出五种灵签中的一支。相同的灵签也可能再次出现。',
+    rule4Title: '分享好运',
+    rule4Body: '揭签后可分享这份新年祝福，或进入游戏大厅。'
+  }
+};
+const languageArt = {
+  home: { tw: 'btn-home-traditional.png', cn: 'btn-home.webp' },
+  shake: { tw: 'btn-shake-traditional.png', cn: 'btn-shake.webp' },
+  lobby: { tw: 'btn-lobby-traditional.png', cn: 'btn-lobby.webp' },
+  share: { tw: 'btn-share-traditional.png', cn: 'btn-share.webp' }
+};
+let language = 'tw';
 const $ = (id) => document.getElementById(id);
 const modal = $('overlay');
 const stage = $('stage');
@@ -374,8 +481,73 @@ const bgMusic = $('bg-music');
 bgMusic.volume = .2;
 bgMusic.muted = false;
 
+function shareMessage(fortune) {
+  return translations[language].shareText
+    .replace('{name}', fortune.name)
+    .replace('{lines}', fortune.lines[language].join('，'));
+}
+function applyLanguage() {
+  const copy = translations[language];
+  document.documentElement.lang = language === 'tw' ? 'zh-Hant' : 'zh-Hans';
+  document.title = copy.pageTitle;
+  document.querySelector('meta[name="description"]').content = copy.pageDescription;
+  document.body.dataset.language = language;
+
+  $('language-toggle').setAttribute('aria-label', copy.languageGroup);
+  $('language-tw').setAttribute('aria-label', copy.traditionalLanguage);
+  $('language-tw').setAttribute('aria-pressed', String(language === 'tw'));
+  $('language-cn').setAttribute('aria-label', copy.simplifiedLanguage);
+  $('language-cn').setAttribute('aria-pressed', String(language === 'cn'));
+  $('home-copy-line').textContent = copy.homeCopy;
+  $('open-rules-label').textContent = copy.rulesButton;
+  $('close').setAttribute('aria-label', copy.close);
+  $('cup').setAttribute('aria-label', copy.cupButton);
+  $('cup-image').alt = copy.cupAlt;
+  $('shake-label').textContent = copy.shakeButton;
+  $('motion-label').textContent = copy.motionButton;
+  $('card-type').textContent = copy.cardType;
+  $('seal').textContent = copy.seal;
+  $('fortune-card').setAttribute('aria-label', language === 'tw' ? '靈籤結果卡' : '灵签结果卡');
+  $('share-fallback-label').textContent = copy.shareFallback;
+  $('hero-title-image').src = `bstarfortune/title${language === 'tw' ? '-tw' : ''}.png`;
+  $('hero-title-image').alt = language === 'tw' ? '星運祈福' : '星运祈福';
+  $('hero-subtitle-image').src = `bstarfortune/subtitle${language === 'tw' ? '-tw' : ''}.png`;
+  $('hero-subtitle-image').alt = language === 'tw' ? '一籤啟鴻運' : '一签启鸿运';
+
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = copy[element.dataset.i18n];
+  });
+  document.querySelectorAll('[data-language-art]').forEach((image) => {
+    const art = image.dataset.languageArt;
+    image.src = `bstarfortune/${languageArt[art][language]}`;
+    image.alt = copy[`${art}Button`];
+  });
+  $('sound').setAttribute('aria-label', soundOn ? copy.soundOn : copy.soundOff);
+  $('sound').title = soundOn ? copy.soundOn : copy.soundOff;
+
+  if (activePanel) {
+    const [kicker, title] = headings[language][activePanel];
+    $('panel-kicker').textContent = kicker;
+    $('panel-title').textContent = title;
+  }
+  if (activePanel === 'play') {
+    motionMessage = motionMessage ? copy.motionDenied : '';
+    if (phase === 'idle') setPlayInstruction();
+    else $('draw-instruction').textContent = phase === 'shaking' ? copy.drawing : copy.revealing;
+    $('shake-label').textContent = phase === 'shaking' || phase === 'revealing'
+      ? copy.shaking
+      : copy.shakeButton;
+  }
+  if (activePanel === 'result' && selected !== null) {
+    const fortune = fortunes[selected];
+    $('card-name').textContent = fortune.name;
+    $('card-lines').textContent = fortune.lines[language].join('\n');
+    if (!$('share-fallback').hidden) $('share-text').value = shareMessage(fortune);
+  }
+}
+
 function refreshSoundButton() {
-  const label = soundOn ? '關閉音效' : '開啟音效';
+  const label = soundOn ? translations[language].soundOn : translations[language].soundOff;
   $('sound').setAttribute('aria-label', label);
   $('sound').setAttribute('title', label);
   $('sound').setAttribute('aria-pressed', String(soundOn));
@@ -437,6 +609,13 @@ $('sound').addEventListener('click', () => {
   unlockAudio();
   if (soundOn) chime([523.25, 783.99]);
 });
+$('language-toggle').addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest('button[data-language]');
+  if (!button) return;
+  language = button.dataset.language;
+  applyLanguage();
+});
 
 function later(action, delay) {
   timers.push(window.setTimeout(action, delay));
@@ -462,9 +641,10 @@ function needsPermission() {
 }
 function setPlayInstruction() {
   if (phase !== 'idle') return;
+  const copy = translations[language];
   $('draw-instruction').textContent = motionMessage || (sensorSeen || motionGranted
-    ? '左右輕搖手機，或輕點籤筒開始搖籤。'
-    : '輕點籤筒或下方按鈕，搖出你的新年靈籤。');
+    ? copy.drawMotion
+    : copy.drawInitial);
 }
 function listenForMotion() {
   if (!supportsMotion() || motionListening || (needsPermission() && !motionGranted)) return;
@@ -500,7 +680,7 @@ $('motion').addEventListener('click', async () => {
   motionGranted = granted;
   if (!modal.open || activePanel !== 'play' || phase !== 'idle') return;
   $('motion').hidden = true;
-  motionMessage = granted ? '' : '可輕點籤筒或「開始搖籤」抽取靈籤。';
+  motionMessage = granted ? '' : translations[language].motionDenied;
   if (granted) listenForMotion();
   setPlayInstruction();
 });
@@ -509,8 +689,8 @@ function showPanel(name) {
   stopDraw();
   activePanel = name;
   modal.dataset.panel = name;
-  for (const id of Object.keys(headings)) $(id).hidden = id !== name;
-  const [kicker, title] = headings[name];
+  for (const id of Object.keys(headings.tw)) $(id).hidden = id !== name;
+  const [kicker, title] = headings[language][name];
   $('panel-kicker').textContent = kicker;
   $('panel-title').textContent = title;
   $('feedback').textContent = '';
@@ -519,7 +699,7 @@ function showPanel(name) {
     motionMessage = '';
     $('cup').disabled = false;
     $('shake').disabled = false;
-    $('shake').querySelector('span').textContent = '開始搖籤';
+    $('shake-label').textContent = translations[language].shakeButton;
     $('motion').hidden = !needsPermission() || motionGranted;
     setPlayInstruction();
     listenForMotion();
@@ -566,16 +746,16 @@ function startDraw() {
   $('cup').disabled = true;
   $('shake').disabled = true;
   $('motion').hidden = true;
-  $('shake').querySelector('span').textContent = '正在搖籤…';
-  $('draw-instruction').textContent = '籤筒搖動，好運將至…';
+  $('shake-label').textContent = translations[language].shaking;
+  $('draw-instruction').textContent = translations[language].drawing;
   stage.classList.add('shaking');
   chime([392, 493.88]);
   const quick = reducedMotion.matches;
   later(() => {
     phase = 'revealing';
     stage.classList.replace('shaking','revealing');
-    $('draw-instruction').textContent = '靈籤已出，正在解籤…';
-    $('shake').querySelector('span').textContent = '正在解籤…';
+    $('draw-instruction').textContent = translations[language].revealing;
+    $('shake-label').textContent = translations[language].shaking;
     chime([587.33, 739.99]);
   }, quick ? 100 : 1000);
   later(() => {
@@ -590,22 +770,22 @@ function showFortune(index) {
   selected = index;
   const fortune = fortunes[index];
   $('card-name').textContent = fortune.name;
-  $('card-lines').textContent = fortune.lines.join('\n');
+  $('card-lines').textContent = fortune.lines[language].join('\n');
   showPanel('result');
 }
 $('share').addEventListener('click', async () => {
   if (selected === null) return;
   const fortune = fortunes[selected];
-  const text = '我在 BSTAR 星運祈福抽到了「' + fortune.name + '」！' + fortune.lines.join('，') + '。祝你新年好運！';
+  const text = shareMessage(fortune);
   if (typeof navigator.share === 'function') {
-    try { await navigator.share({ title: 'BSTAR 星運祈福', text }); return; }
+    try { await navigator.share({ title: translations[language].shareTitle, text }); return; }
     catch (error) { if (error.name === 'AbortError') return; }
   }
   if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
   try {
     await navigator.clipboard.writeText(text);
     if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
-    $('feedback').textContent = '已複製籤文，可以分享給好友。';
+    $('feedback').textContent = translations[language].copied;
   } catch {
     if (!modal.open || activePanel !== 'result' || fortunes[selected] !== fortune) return;
     $('share-text').value = text;
@@ -683,6 +863,7 @@ window.addEventListener('pagehide', () => {
   closePanel();
   window.clearTimeout(heroFlareTimer);
 });
+applyLanguage();
 refreshSoundButton();
 decorateStars();
 animateHeroFlares();
