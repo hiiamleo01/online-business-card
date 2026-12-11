@@ -653,7 +653,7 @@ dialog::backdrop {
 .shell {
   isolation:isolate;
   width:100%;
-  height:var(--logical-height,740px);
+  height:var(--logical-height,858px);
   min-height:0;
   display:block;
   padding:0;
@@ -905,8 +905,8 @@ html, body {
   overflow:hidden;
 }
 .phone {
-  width:var(--panel-width,min(100vw,420px));
-  height:var(--panel-height,100dvh);
+  width:var(--panel-width,min(100vw,430px));
+  height:var(--panel-height,min(100dvh,946px));
   position:relative;
   box-shadow:0 18px 88px #0602088c,0 0 0 1px #b18a583b;
 }
@@ -917,7 +917,7 @@ html, body {
   max-width:none;
   min-height:0;
   margin:0;
-  height:var(--logical-height,740px);
+  height:var(--logical-height,858px);
   transform:scale(var(--scale,1));
   transform-origin:0 0;
 }
@@ -1010,7 +1010,7 @@ dialog {
   margin:0;
   width:340px;
   max-width:none;
-  max-height:calc(var(--logical-height,740px) - 48px);
+  max-height:calc(var(--logical-height,858px) - 48px);
   transform:translate(-50%,-50%) scale(var(--scale,1));
   transform-origin:center;
 }
@@ -1899,13 +1899,11 @@ function resize(){
 }
 function fitPortrait(){
   const w=document.documentElement.clientWidth,h=window.innerHeight;
-  const phone=w<=520&&h>w*1.35;
-  const heightLimit=phone?h:h-(w>760&&h>740?32:0);
-  const width=phone?Math.min(w,h*390/660):Math.min(w,420,heightLimit*9/16);
-  const height=phone?h:width*16/9,scale=width/390;
+  const width=Math.min(w,h*390/858,430);
+  const height=width*858/390,scale=width/390;
   const root=document.documentElement.style;
   root.setProperty('--panel-width',width+'px');root.setProperty('--panel-height',height+'px');
-  root.setProperty('--logical-height',(height/scale)+'px');root.setProperty('--scale',scale);
+  root.setProperty('--logical-height','858px');root.setProperty('--scale',scale);
   resize();
 }
 fitPortrait();
