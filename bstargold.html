@@ -101,30 +101,15 @@ header {
 .brand {
   display:flex;
   align-items:center;
-  gap:10px;
-  color:#f4d899;
 }
-.brand>span:nth-child(2) {
-  font:600 29px/1 var(--num);
-  letter-spacing:.15em;
-}
-.brand-star {
-  display:inline-block;
-  position:relative;
-  width:27px;
-  height:31px;
-  background:linear-gradient(150deg,#fff3c5,#d39c51 65%,#f4dc96);
-  clip-path:polygon(50% 0,60% 32%,87% 16%,73% 43%,100% 51%,71% 60%,80% 86%,58% 72%,50% 100%,40% 70%,16% 87%,28% 60%,0 51%,30% 40%,17% 16%,41% 32%);
-}
-.brand i {
-  height:18px;
-  width:1px;
-  background:#bf966574;
-  margin:0 2px;
-}
-.brand b {
-  font:700 16px/1 var(--serif);
-  letter-spacing:.16em;
+.brand-logo {
+  display:block;
+  width:96px;
+  max-height:34px;
+  height:auto;
+  object-fit:contain;
+  filter:invert(1);
+  mix-blend-mode:screen;
 }
 .top-controls {
   display:flex;
@@ -670,21 +655,7 @@ dialog::backdrop {
   background:linear-gradient(#1a0b1ac7,transparent);
 }
 .brand {
-  gap:6px;
-}
-.brand>span:nth-child(2) {
-  font-size:23px;
-}
-.brand-star {
-  width:21px;
-  height:25px;
-}
-.brand b {
-  font-size:14px;
-}
-.brand i {
-  height:15px;
-  margin:0 4px;
+  min-width:0;
 }
 .sound {
   min-height:34px;
@@ -1080,11 +1051,6 @@ body:is([data-mode="home"],[data-mode="result"]) .shell header {
   padding:calc(3px + env(safe-area-inset-top,0px)) 15px 0;
   background:linear-gradient(180deg,#17091f9c,transparent);
 }
-body:is([data-mode="home"],[data-mode="result"]) .brand-star {
-  width:20px; height:21px; background:linear-gradient(140deg,#fff5c6,#ffd765 54%,#d38627);
-}
-body:is([data-mode="home"],[data-mode="result"]) .brand { gap:5px; color:#ffe4a5; }
-body:is([data-mode="home"],[data-mode="result"]) .brand>span:nth-child(2) { font-size:22px; letter-spacing:.12em; }
 body:is([data-mode="home"],[data-mode="result"]) .language-switch { height:30px; padding:2px; border-color:#d6a45c; background:#0e1016ee; border-radius:6px; }
 body:is([data-mode="home"],[data-mode="result"]) .language-switch button { width:28px; font-size:15px; }
 body:is([data-mode="home"],[data-mode="result"]) .sound { width:35px; min-height:30px; border-color:#d6a45c; }
@@ -1185,9 +1151,6 @@ body[data-mode="result"] .result-navigation { display:flex; align-items:center; 
 .result-home svg { width:15px; height:15px; }
 .result-help { width:28px; padding:0; font:700 17px/1 var(--num); }
 body[data-mode="result"] .brand { position:absolute; left:50%; transform:translateX(-50%); }
-body[data-mode="result"] .brand-star { display:block; width:18px; height:19px; }
-body[data-mode="result"] .brand b,body[data-mode="result"] .brand i { display:none; }
-body[data-mode="result"] .brand>span:nth-child(2) { font-size:20px; }
 body[data-mode="result"] .top-controls { gap:6px; }
 body[data-mode="result"] .language-switch { height:27px; }
 body[data-mode="result"] .language-switch button { width:25px; font-size:14px; }
@@ -1406,7 +1369,7 @@ body[data-mode="home"] .t3 {bottom:60%}
       <button class="result-home" id="resultHome"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8.2 10 2l8 6.2V18H2Z"/></svg><span data-copy="home">首頁</span></button>
       <button class="result-help" id="resultRules" data-label="rules" aria-label="遊戲規則">?</button>
     </div>
-    <div class="brand" aria-label="BSTAR 博星"><span class="brand-star" aria-hidden="true"></span><span>BSTAR</span><i></i><b>博星</b></div>
+    <div class="brand"><img class="brand-logo" src="bstar-main-black.png" alt="BSTAR 博星"></div>
     <div class="top-controls">
       <button class="pause-icon" id="pauseBtn" data-label="pause" aria-label="暫停遊戲" hidden><span aria-hidden="true">Ⅱ</span></button>
       <div class="language-switch" role="group" data-label="language" aria-label="文字語言">

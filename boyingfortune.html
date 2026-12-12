@@ -78,12 +78,8 @@ svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-lineca
   border-bottom:1px solid #f0bf6f;
 }
 .brand,.mast-actions,.lang { display:flex; align-items:center; }
-.brand { gap:2cqw; white-space:nowrap; }
-.brand img { width:13cqw; height:8cqw; object-fit:contain; }
-.brand img,.panel-crest { filter:sepia(.6) saturate(1.62) brightness(1.08) drop-shadow(0 1px 2px #350000); }
-.brand strong,.brand small { display:block; color:#ffe3a2; }
-.brand strong { font:700 4.28cqw/1.2 var(--serif); letter-spacing:.105em; }
-.brand small { margin-top:3px; font:700 2.02cqw/1.25 Georgia,serif; letter-spacing:.084em; }
+.brand img { display:block; width:43cqw; height:12cqw; object-fit:contain; object-position:left center; }
+.panel-crest { filter:drop-shadow(0 1px 2px #350000); }
 .mast-actions { gap:2.45cqw; }
 .lang {
   border:1px solid #ddad5b;
@@ -293,7 +289,7 @@ dialog[open] { animation:appear .25s ease-out; }
 .panel .icon { background:linear-gradient(165deg,#93050688,#3d0003ac); }
 .panel .close svg { width:1.5em; height:1.5em; }
 .panel-bar { display:flex; justify-content:space-between; align-items:center; padding:3.8cqw 4.5cqw 0; position:relative; z-index:2; }
-.panel-crest { position:absolute; top:3.5cqw; left:50%; transform:translateX(-50%); width:17cqw; height:9cqw; object-fit:contain; pointer-events:none; }
+.panel-crest { position:absolute; top:3.5cqw; left:50%; transform:translateX(-50%); width:42cqw; height:12cqw; object-fit:contain; pointer-events:none; }
 .panel h2 { font-size:clamp(1.4rem,7.2cqw,1.84rem); line-height:1.4; letter-spacing:.08em; padding-left:.08em; margin-top:3.9cqw; outline:none; filter:drop-shadow(0 1px 0 #753100) drop-shadow(0 2px 5px #270000); }
 .divider { gap:2.2cqw; color:#ffdd8f; font-size:7px; margin:1.2cqw 0 2.4cqw; }
 .divider i { display:none; }
@@ -433,8 +429,6 @@ dialog[open] { animation:appear .25s ease-out; }
   .home-copy { padding-bottom:4.75cqw; }
 }
 @media(max-width:355px) {
-  .brand { gap:1.25cqw; }
-  .brand small { font-size:1.88cqw; }
   .mast-actions { gap:5px; }
   .lang button { min-width:25px; padding-inline:4px; }
   .icon { width:36px; }
@@ -472,7 +466,7 @@ dialog[open] { animation:appear .25s ease-out; }
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></symbol></svg>
 <main class="phone">
   <header class="mast">
-    <div class="brand"><img src="boyingfortune/crest.png" alt=""><div><strong data-t="brand">博盈國際會</strong><small lang="en">BOYING INTERNATIONAL CLUB</small></div></div>
+    <div class="brand"><img src="boyingfortune/BOYING-Logo-Gold.png" alt="博盈國際會 · BOYING INTERNATIONAL CLUB"></div>
     <div class="mast-actions"><div class="lang" role="group" aria-label="語言" data-aria="language"><button type="button" data-locale="tw" aria-label="繁體中文" aria-pressed="true">繁</button><button type="button" data-locale="cn" aria-label="簡體中文" aria-pressed="false">簡</button></div><button class="icon sound" id="sound" aria-label="關閉音效" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg></button></div>
   </header>
   <section class="home" aria-labelledby="home-title">
@@ -500,7 +494,7 @@ dialog[open] { animation:appear .25s ease-out; }
   <div class="panel">
     <div class="panel-stars" aria-hidden="true"></div>
     <div class="panel-bar"><div class="lang" role="group" aria-label="語言" data-aria="language"><button type="button" data-locale="tw" aria-label="繁體中文" aria-pressed="true">繁</button><button type="button" data-locale="cn" aria-label="簡體中文" aria-pressed="false">簡</button></div><button class="icon close" id="close" data-aria="close" aria-label="關閉視窗"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <img class="panel-crest" src="boyingfortune/crest.png" alt="">
+    <img class="panel-crest" src="boyingfortune/BOYING-Logo-Gold.png" alt="博盈國際會 · BOYING INTERNATIONAL CLUB">
     <h2 id="panel-title" tabindex="-1"></h2>
     <div class="divider" aria-hidden="true"><i></i>◆<i></i></div>
     <section id="play" hidden>
