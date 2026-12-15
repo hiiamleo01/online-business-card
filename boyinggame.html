@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<!-- BOYING Golden Ingot H5
+     Open this HTML directly to run the standalone test game. Scores and test rewards are saved in this browser.
+     To compare all six screens, append ?preview=1 to this file’s address.
+     Shared campaign: from this file's folder, run the following with Node.js 22.13+:
+     node -e "const h=require('node:fs').readFileSync('index.html','utf8');eval(h.split('/* BOYING'+' SERVER */')[1])"
+     Open the printed address. The shared server uses the .boying-data/campaign.sqlite database.
+     Set PORT, HOST or BOYING_DATA_DIR in the server environment when needed.
+     Keep index.html alongside boyinggame/. Replace media using the existing filenames and formats.
+     boyinggame/videos/ contains MP4 and WebM versions of the welcome, firecracker, time-up and results scenes.
+     boyinggame/images/ contains scene stills, item graphics, club scenery and game-over emblems.
+     boyinggame/sounds/ contains the background music and bomb hit. boyinggame/fonts/ contains the CN and TW typefaces.
+-->
+<meta name="boying-campaign" content="standalone">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title data-copy="pageTitle">金羊斬福 · BOYING 新春挑戰</title>
+<link rel="icon" href="boyinggame/images/ingot.webp">
+<link rel="preload" href="boyinggame/images/welcome-hd.webp" as="image">
+<style id="gameTheme">
+@font-face{font-family:Festival;src:url("boyinggame/fonts/festival.woff") format("woff");font-display:swap;font-weight:700}
+@font-face{font-family:FestivalCN;src:url("boyinggame/fonts/festival-cn.woff") format("woff");font-display:swap;font-weight:700}
+:root{
+ color-scheme:dark;--paper:#fff1d9;--gold:#f4cf90;--hair:rgba(225,184,114,.42);--coal:#060a11;
+ --serif:Festival,"Songti TC","Noto Serif CJK TC","PMingLiU",serif;
+ --sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;
+ --num:"Baskerville","Times New Roman",serif;
+ --gilt:linear-gradient(106deg,#98642b 0%,#edae5e 14%,#fff1bc 25%,#b98139 47%,#ffefaf 71%,#cc944e 92%,#e6bb70);
+ --cut:polygon(0 16%,2.7% 0,97.3% 0,100% 16%,100% 84%,97.3% 100%,2.7% 100%,0 84%);
+}
+:root:lang(zh-Hans){--serif:FestivalCN,"Songti SC","Noto Serif CJK SC",serif;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#040609;color:var(--paper);font-family:var(--sans)}
+html,body{overflow:hidden;overscroll-behavior:none}
+[hidden]{display:none!important}
+button,a,input,dialog{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+button,a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:color .17s,filter .17s,transform .17s}
+button:disabled{cursor:default}
+button:active:not(:disabled),a:active{transform:scale(.977)}
+button:focus-visible,a:focus-visible{outline:2px solid #fff3c3;outline-offset:2px;filter:brightness(1.22)}
+h1,h2,dl,dd,p{margin:0;outline:0}img,video{display:block;-webkit-user-drag:none;user-select:none}
+svg{display:block;flex:none}
+.ico{display:inline-block;height:1.25em;width:1.25em;vertical-align:middle}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.viewport{display:grid;place-items:center;height:100vh;height:100dvh;width:100%;background:#080a0e;overflow:hidden}
+.shell{position:relative;isolation:isolate;container-type:size;width:min(100vw,62dvh,620px);height:min(100dvh,238vw);overflow:hidden;background:#080b11;box-shadow:0 0 70px 14px #000b}
+.shell>header,.shell>main{font-size:1cqw;--u:1cqw;--safe:max(0px,env(safe-area-inset-top,0px) - 1cqw);--bottom:max(3.2em,env(safe-area-inset-bottom,0px));--head:calc(15em + var(--safe));--stage:clamp(82em,54cqh,111em)}
+main,.portal,.arena{position:absolute;inset:0}
+main{background:radial-gradient(ellipse 65% 37% at 50% 30%,#2d1e15,transparent),linear-gradient(#03080e,#0a0e16 50%,#04080e)}
+.arena:before{content:"";position:absolute;inset:var(--head) 0 0;background:url(boyinggame/images/terrace.png) center top/100% 100% no-repeat;pointer-events:none;mask-image:linear-gradient(#000 10%,#0005 44%,transparent 63%,#0002 88%,#0008)}
+header{position:absolute;inset:0 0 auto;z-index:10;height:var(--head);padding:var(--safe) 5.1em 0;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#131519,#060a10 63%,#161619);box-shadow:0 1.5em 6em #0007}
+header:after,.items:after,.items:before,.result-stats:before,.result-stats:after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#bc8847 15%,#fae1af 50%,#bc8847 85%,transparent);opacity:.7}
+.brand{width:43.8em;flex:none}
+.brand-logo{width:100%;height:auto;filter:drop-shadow(0 .3em .6em #0009)}
+.top-controls,.language-switch,.result-navigation{display:flex;align-items:center}
+.top-controls{gap:2.2em}
+.language-switch{position:relative;color:#bdb09b;gap:1px}
+.language-switch:before{content:"";position:absolute;left:50%;height:45%;width:1px;background:#ecd19c4a}
+.language-switch button{position:relative;font:600 4.1em/1 var(--sans);width:2em;height:2.22em}
+.language-switch button[aria-pressed=true]{color:#ffdc9d;text-shadow:0 0 .8em #eaba5c55}
+.language-switch button[aria-pressed=true]:after{content:"";position:absolute;bottom:.26em;left:26%;right:26%;height:1px;background:#ebc077}
+.round{height:9.4em;width:9.4em;color:var(--gold);border-radius:50%;box-shadow:inset 0 0 0 1px #d2a86882;background:linear-gradient(160deg,#42372b6b,#17171738)}
+.round .ico{height:5.15em;width:5.15em}
+#soundBtn[aria-pressed=true] .off,#soundBtn[aria-pressed=false] .on{display:none}
+.result-navigation{display:none;gap:1em}
+[data-mode=result] .result-navigation{display:flex}
+[data-mode=result] .result-navigation .round{box-shadow:none;background:transparent}
+[data-mode=result] .result-navigation .ico{width:5.9em;height:5.9em}
+[data-mode=result] header{padding-inline:2em}
+[data-mode=result] .brand{width:39em}
+[data-mode=result] .top-controls{gap:1em}
+[data-mode=play] .brand{width:39.5em}
+/* The portrait is framed by a concentric engraved moon gate. */
+.stage{position:absolute;top:calc(var(--head) + 1.6em);width:var(--stage);aspect-ratio:1;left:50%;transform:translateX(-50%);pointer-events:none;isolation:isolate;mask-image:linear-gradient(black 56%,#000a 62%,#0002 70%,transparent 78%)}
+.scene{position:absolute;inset:4.3%;border-radius:50%;overflow:hidden;isolation:isolate}
+
+.scene:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 43%,transparent 38%,#21110e25 62%,#080606cf 78%);box-shadow:inset 0 0 1.2em #4e2410}
+.scene img,.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:none}
+.scene video{opacity:0}.scene video.visible{opacity:1}
+.gate{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 0 .7em #cc8a3740)}
+.star{position:absolute;aspect-ratio:1;pointer-events:none;width:8%;background:radial-gradient(#fffada 0 4%,#ffc87855 14%,transparent 69%);animation:glint 3.4s ease-in-out infinite}
+.star:before,.star:after{content:"";position:absolute;inset:0 47%;background:linear-gradient(transparent,#fffbd6,transparent);transform:rotate(32deg)}.star:after{transform:rotate(122deg) scaleY(.8)}
+.flare-a{left:10.8%;top:16.7%}.flare-b{right:2%;top:32.5%;animation-delay:-1.5s}
+.display-items{position:absolute;inset:0}
+.floating{position:absolute;top:52.6%;width:15.8%;left:7.5%;filter:drop-shadow(0 0 .7em #ffd361bb) drop-shadow(0 2em 1em #2e0904cc);animation:float 3.4s ease-in-out infinite}
+.cut{width:18.2%;left:auto;right:6.3%;top:51%;animation-delay:-1.7s}
+[data-mode]:not([data-mode=home]) .display-items{display:none}
+@keyframes float{0%,100%{transform:translateY(-4%) rotate(-4deg)}50%{transform:translateY(7%) rotate(2deg)}}
+@keyframes glint{0%,100%{opacity:.45;transform:scale(.85)}40%{opacity:1;transform:scale(1.28)}}
+.dust{position:absolute;inset:0;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000,transparent 14% 29%,#000 47% 90%,transparent)}
+.dust i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff2b7;box-shadow:0 0 1em .2em #e69324a1;opacity:.55;animation:drift var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes drift{from{opacity:.1;transform:translate(-.5em,3em)}to{opacity:.85;transform:translate(1em,-4em)}}
+/* Opening and score typography */
+.home,.results-poster{position:absolute;inset:calc(var(--head) + var(--stage)*.683) 6.9em var(--bottom);display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:center;z-index:3}
+.intro-block{position:relative}
+.rule-line{display:flex;align-items:center;justify-content:center;gap:2.6em;color:var(--gold);font-family:var(--serif);font-weight:700;text-shadow:0 .2em 1em #000}
+.rule-line:before,.rule-line:after{content:"";display:block;flex:1;height:1.5em;background:linear-gradient(90deg,transparent,#d7ab67 88%) left center/90% 1px no-repeat,linear-gradient(45deg,#bf873a,#ffdfa0) right center/1.5em 1.5em no-repeat;clip-path:polygon(0 0,calc(100% - 1.5em) 0,calc(100% - 1.5em) 50%,calc(100% - .75em) 0,100% 50%,calc(100% - .75em) 100%,calc(100% - 1.5em) 50%,calc(100% - 1.5em) 100%,0 100%)}
+.rule-line:after{transform:scaleX(-1)}
+.season{width:88%;margin:auto;line-height:1.3}
+.season b{font:700 4em/1 var(--num);letter-spacing:.18em}
+.season i{width:1.16em;height:1.16em;background:var(--gold);transform:rotate(45deg)}
+.season span{font-size:3.85em;letter-spacing:.22em}
+h1{position:relative;display:grid;place-items:center;font-size:inherit;margin:.85em 0 .45em;height:23em}
+.title-tw{width:93%;height:100%;object-fit:contain;position:absolute;inset:0;margin:auto;filter:saturate(.68) brightness(1.045) drop-shadow(0 .7em 1.7em #000)}
+.title-cn{display:none;font:700 18em/1.18 var(--serif);letter-spacing:.03em}
+:lang(zh-Hans) h1 .title-tw{display:none}:lang(zh-Hans) h1 .title-cn{display:block}
+.foil,.score-result strong{color:#f5d78e;background:linear-gradient(175deg,#feefc6 7%,#ffdf92 30%,#fff5d5 47%,#edb457 62%,#ffe9ac 93%);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .045em .015em #88512c) drop-shadow(0 .1em .22em #251202)}
+.intro{font:400 4em/1.6 var(--sans);letter-spacing:.085em;color:#fbedd5;text-shadow:0 2px 6px #000}
+.items,.result-stats{position:relative;display:flex;align-items:center;justify-content:space-evenly;padding:2.8em 0 2.7em;isolation:isolate;background:radial-gradient(ellipse at bottom,#9562291e,transparent 75%)}
+.items:before,.result-stats:before{bottom:auto;top:0}
+.items:before,.items:after,.result-stats:before,.result-stats:after{opacity:.37}
+.legend,.result-stats>div{flex:1 1 0;min-width:0;position:relative;text-align:center}
+.legend+.legend:before,.result-stats>div+div:before{content:"";position:absolute;left:0;top:4%;bottom:2%;width:1px;background:linear-gradient(transparent,#c19656a8,transparent)}
+.obj{display:grid;place-items:center;height:10em;margin-bottom:.7em}
+.obj img{width:12.3em;filter:drop-shadow(0 .5em 1.1em #d18e353d)}
+.large .obj img{width:15.7em}
+.danger .obj img{width:4.9em;transform:rotate(27deg);margin-top:-.5em}
+.legend span{font:500 3.6em/1.5 var(--sans);color:#f6ead7;letter-spacing:.05em}
+.legend strong{display:flex;align-items:center;justify-content:center;height:1.1em;color:#ffdb95;font:700 5.3em/1 var(--num)}
+.danger strong{font:700 3.7em/1.2 var(--serif);letter-spacing:.025em;height:1.58em;color:#ff9c82}
+.member-entry{width:97%;margin:0 auto;display:grid;gap:3.6em;position:relative}
+.member-entry label{display:flex;align-items:center;height:12.4em;border:1px solid #967445;border-radius:1.7em;color:#deb978;background:linear-gradient(104deg,#16181d,#0a0f16 50%,#13161b);box-shadow:inset 0 .65em 2.5em #0006,0 .5em 1.25em #0005}
+.member-entry label:focus-within{border-color:#f8d190;box-shadow:0 0 0 1px #efcc8560,inset 0 0 2em #0005}
+.member-entry label:has([aria-invalid=true]){border-color:#e69078}
+.member-entry .ico{width:5.3em;height:5.3em;margin-inline:4em 3.5em}
+#memberAccount{width:0;flex:1;height:65%;outline:0;padding:0 .85em;border-left:1px solid #c599594d;letter-spacing:.07em;font:500 max(16px,4.05em)/1.35 var(--sans);color:#fff6df;text-transform:uppercase;border-radius:0}
+#memberAccount::placeholder{color:#c3b7a8;letter-spacing:.11em;opacity:1}
+#accountMsg:empty,#rewardError:empty{display:none}
+#accountMsg,#rewardError{font:500 3.4em/1.2 var(--sans);color:#ffa894}
+.member-entry:has(#accountMsg:not(:empty)){gap:.9em}
+.primary,.result-button{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;overflow:hidden;clip-path:var(--cut);height:14.9em;width:100%;color:#301b09;background:linear-gradient(180deg,#ffedb4,#a06828 52%,#ffdb95 94%,#9b6935);outline:none;text-shadow:0 1px #fff5c191;box-shadow:inset 0 0 0 .45em #f7d998;gap:4em}
+.primary:before,.result-button:before{content:"";position:absolute;inset:1px;z-index:-2;clip-path:var(--cut);background:linear-gradient(115deg,#d29242,#f5ca80 12%,#ffedb9 36%,#e4ad5c 73%,#fbd890 91%,#ca8837);box-shadow:inset 0 .45em 1.3em #fff1c7b5,inset 0 -.6em .7em #aa6025a3}
+.primary:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,transparent 35%,#fff4cf82 48%,transparent 61%);transform:translateX(-105%);animation:sheen 5.8s infinite ease-in-out}
+@keyframes sheen{0%,66%{transform:translateX(-105%)}91%,100%{transform:translateX(105%)}}
+.primary span{font:700 6em/1 var(--serif);letter-spacing:.14em;text-indent:.14em}
+.primary:disabled{filter:saturate(.28) brightness(.78)}
+.primary:disabled:after{display:none}
+.sparkle{width:2.2em;height:2.2em;background:currentColor;clip-path:polygon(50% 0,64% 34%,100% 50%,64% 62%,50% 100%,36% 62%,0 50%,36% 34%);opacity:.82}
+footer{display:flex;justify-content:space-between;align-items:center;min-height:9.3em;width:96%;margin:0 auto;text-shadow:0 .3em 1em #000}
+.best,.rule-link{white-space:nowrap;display:flex;align-items:center;gap:.42em;color:#e5c58e;font:500 3.6em/1.55 var(--sans);letter-spacing:.02em}
+.rule-link{min-height:2.65em}
+.best b{font:700 1.2em/1 var(--num);color:#ffe3a2}.best small{font-size:1em}
+/* Playfield and round-end states */
+.mobile-hud,.play-crest,#field{display:none}
+body:is([data-mode=play],[data-mode=missed]) .arena:before{display:none}
+body:is([data-mode=play],[data-mode=missed]) .stage{inset:var(--head) 0 0;width:100%;aspect-ratio:auto;transform:none;mask-image:none}
+body:is([data-mode=play],[data-mode=missed]) .stage>:not(.scene){display:none}
+body:is([data-mode=play],[data-mode=missed]) .scene{inset:0;border-radius:0}
+body:is([data-mode=play],[data-mode=missed]) .scene:after{display:none}
+body:is([data-mode=play],[data-mode=missed]) .scene img{object-fit:fill;filter:none}
+body:is([data-mode=play],[data-mode=missed]) .play-crest{display:block;position:absolute;top:43%;left:50%;width:55%;aspect-ratio:1.12;overflow:hidden;opacity:.25;pointer-events:none;transform:translate(-50%,-50%)}
+.play-crest img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1)}
+body:is([data-mode=play],[data-mode=missed]) .dust{mask-image:none;opacity:.63}
+body[data-mode=play] #field{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+body:is([data-mode=play],[data-mode=missed]) .mobile-hud{position:absolute;top:calc(var(--head) + 5.1em);height:17.5em;left:10em;right:10em;display:flex;justify-content:space-between;align-items:center;pointer-events:none;filter:drop-shadow(0 .55em 1.6em #0008)}
+.mobile-hud:before,.mobile-hud:after{content:"";position:absolute;inset:0;clip-path:polygon(0 50%,5% 0,95% 0,100% 50%,95% 100%,5% 100%);background:var(--gilt);z-index:-2}
+.mobile-hud:after{inset:1px;z-index:-1;background:linear-gradient(180deg,#1d1d20,#0e121a 60%,#141418)}
+.mobile-hud>div{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hud-score,.hud-life{width:29em;gap:.5em}
+.mobile-hud span{font:500 3.45em/1.4 var(--sans);letter-spacing:.12em;color:#e4c591}
+.mobile-hud b{font:700 6.5em/1 var(--num);color:#ffedc3;font-variant-numeric:tabular-nums}
+.clock-dial{width:24em;aspect-ratio:1;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#f4ca78}
+.clock-dial svg{position:absolute;z-index:-1;inset:0;width:100%}
+.clock-progress{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--remaining,1));transition:stroke-dashoffset .7s linear}
+.clock-dial span{font-size:3em;letter-spacing:.04em}
+.clock-dial b{font-size:5.5em;line-height:1.13}
+.clock-dial.urgent,.clock-dial.urgent b{color:#ff8464}
+.crosses{display:flex;align-items:center;justify-content:center;height:6.5em;gap:2.1em}
+.crosses i{width:4.55em;height:4.55em;display:grid;place-items:center;border-radius:.76em;transform:rotate(45deg);border:1px solid #9d895d;box-shadow:inset 0 0 .7em #97713979;background:#11121a}
+.crosses em{font:600 4.1em/.9 Arial,sans-serif;color:#aa9573;transform:rotate(-45deg);opacity:.64}
+.crosses .used{border-color:#f6c99b;background:linear-gradient(120deg,#de412e,#870c11);box-shadow:0 0 1em #e348335e}
+.crosses .used em{opacity:1;color:#fff5de}
+.gesture{position:absolute;display:flex;align-items:center;gap:.55em;bottom:14%;left:50%;transform:translateX(-50%);pointer-events:none;background:#080e17df;border:1px solid #bd975bab;padding:.64em 1.08em;white-space:nowrap;color:#fada9b;font:500 4em/1.3 var(--sans);border-radius:3em;letter-spacing:.06em}
+.gesture .ico{animation:swipe 1.45s ease-in-out infinite}
+@keyframes swipe{0%,100%{transform:translateX(-.24em) rotate(-12deg)}50%{transform:translateX(.24em) rotate(15deg)}}
+.ending-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.ending-card{position:relative;isolation:isolate;width:84em;display:flex;flex-direction:column;align-items:center;padding:15.2em 3em 5.8em;background:linear-gradient(160deg,#25222a,#0a0d14 46%,#16191e);box-shadow:0 0 0 1px #cfaa67,0 2em 9em #000b,inset 0 0 0 1em #080c13,inset 0 0 0 calc(1em + 1px) #a98b5380;border-radius:2em;animation:lift .42s ease-out both}
+.ending-card:before,.member-card:before{content:"";position:absolute;left:9%;width:82%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#ffebb4,transparent)}
+.ending-card:after{content:"";position:absolute;bottom:-1.1em;left:calc(50% - 1.1em);height:2.2em;width:2.2em;transform:rotate(45deg);background:var(--gilt)}
+@keyframes lift{from{opacity:0;transform:translateY(2em)}to{opacity:1;transform:none}}
+.medallion{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:48em;display:grid;place-items:center}
+.medallion .laurels{position:absolute;top:.5em;width:100%;height:100%}
+.medal-disc{position:relative;display:grid;place-items:center;width:26.5em;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 50% 100%,#7c4f22,#271e19 55%,#17171e 84%);border:1px solid #ead199;box-shadow:inset 0 0 0 1em #151416,inset 0 0 0 calc(1em + 1px) #b79660,0 1em 3em #0006}
+.medal-disc img{position:absolute;filter:drop-shadow(0 1.4em 1.15em #090300a1)}
+.lost-crest{width:82%;transform:rotate(-9deg)}.broken-crest{width:74%}
+[data-mode=missed] .broken-crest,[data-mode=burst] .lost-crest{display:none}
+.ending-card h2{font:700 9.7em/1.4 var(--serif);letter-spacing:.1em;padding-left:.1em}
+#endingReason{margin:.35em auto .8em;font:500 4.7em/1.5 var(--sans);color:#fbe5c5;letter-spacing:.06em}
+.ending-total{display:flex;align-items:center;gap:3em;color:#f6d599}
+.ending-total span{font:700 4.25em/1.3 var(--serif);letter-spacing:.12em}.ending-total b{font:600 8.5em/1 var(--num);letter-spacing:.015em;color:#fff2cd}
+.ending-meter{width:76%;margin:5.3em 0 3.3em;height:.85em;box-shadow:0 0 0 1px #8561399c;background:#05090f;border-radius:1em}
+.ending-meter span{display:block;width:calc(100% * var(--ending-progress,0));height:100%;border-radius:inherit;background:linear-gradient(90deg,#a7773d,#eac484,#fff2b7);box-shadow:0 0 1.4em #ffe0a8ab}
+.ending-countdown{display:flex;align-items:center;gap:.46em;font:400 3.85em/1.5 var(--sans);color:#dbc399}
+[data-mode=missed] .ending-overlay{background:linear-gradient(#05080d33,transparent 64%,#05070a17)}
+/* Results */
+.results-poster{inset:calc(var(--head) + var(--stage)*.56) 6.2em calc(var(--bottom) + 1em)}
+[data-mode=result] .stage{mask-image:linear-gradient(black 43%,#0007 54%,transparent 63%)}
+[data-mode=result] .scene img,[data-mode=result] .scene video{height:116.667%;top:0}
+.result-summary .rule-line{width:85%;margin:auto}
+#resultHead{font:700 6.3em/1.3 var(--serif);letter-spacing:.22em;text-indent:.22em;color:#ffe8b4}
+.score-result{position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:center;margin:.85em 0 0;height:24em}
+.score-result .laurels{position:absolute;height:28.5em;width:76em;bottom:-4.8em;z-index:-1}
+.score-result span{font:500 3.95em/1.35 var(--sans);color:#e7cca0;letter-spacing:.2em;text-indent:.2em}
+.score-result strong{font:700 var(--score-font,15cqw)/1.08 var(--num);letter-spacing:-.03em}
+.score-result.reveal strong{animation:reveal-score .55s ease-out both}
+.result-stats{padding:2.8em 0 2.3em}
+.result-stats dt{display:flex;flex-direction:column;align-items:center;gap:1.25em}
+.result-stats dt img,.result-stats dt .ico{height:5.8em;width:9em;object-fit:contain;color:#ffda81}
+.result-stats dt .cracker{transform:rotate(25deg) scale(1.25)}
+.result-stats div:nth-child(2) img{transform:scale(.79)}
+.result-stats span{font:400 3.32em/1.3 var(--sans);color:#ede0cb;white-space:nowrap}
+.result-stats dd{margin-top:.17em;font:700 5.95em/1 var(--num);color:#f3d28d}
+.member-card{position:relative;isolation:isolate;border-radius:2em;padding:3.8em 5em 4.7em;box-shadow:0 0 0 1px #b08a51a6,0 1em 2em #0007;overflow:hidden;background:repeating-linear-gradient(124deg,transparent 0 5px,#ebc79105 5px 6px),linear-gradient(120deg,#292625,#101317 60%,#171b21)}
+.member-card:before{top:0}
+.member-card:after{content:"";position:absolute;z-index:-1;inset:0;background:url(boyinggame/images/boying-logo-gold.png) no-repeat 0% 58%/auto 90%;width:62%;opacity:.04;mask-image:linear-gradient(90deg,#000 49%,transparent)}
+.member-card dl{display:grid;gap:2em;margin-bottom:3.8em}
+.member-card dl>div{display:flex;justify-content:space-between;align-items:center}
+.member-card dt{font:400 3.7em/1.4 var(--sans);color:#e1d3be;letter-spacing:.06em;flex:none}
+.member-card dd{font:600 3.85em/1.3 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.025em}
+#rewardStatus{color:#fbd794}
+#rewardCode.has-code{font:600 3.75em/1.3 var(--num);letter-spacing:0}
+#claimBtn{height:11.9em;gap:2em}
+#claimBtn .ico{height:5.4em;width:5.4em}
+#claimBtn span{font-size:5em;letter-spacing:.1em;text-indent:0}
+#rewardError{margin-top:.6em}
+.result-actions{display:flex;align-items:center;gap:2.7em}
+.result-button{height:12.7em;gap:1.7em;box-shadow:none;color:#ffe2a7;background:var(--gilt);text-shadow:none}
+.result-button:before{background:linear-gradient(168deg,#302821,#151516 75%);box-shadow:none}
+.result-button span{font:700 4.15em/1.35 var(--serif);letter-spacing:.03em}
+.result-button .ico{width:5.4em;height:5.4em}
+#replayBtn{width:86%}#replayBtn:before{background:linear-gradient(#9d2422,#5b090a);box-shadow:inset 0 1px 1em #de6f414f}
+@keyframes reveal-score{from{opacity:.2;transform:scale(.85)}to{opacity:1;transform:none}}
+/* Shared dialogs */
+dialog{--step:clamp(3.1px,1vw,4.5px);margin:auto;width:min(90vw,416px);max-height:90dvh;overscroll-behavior:contain;overflow-y:auto;position:fixed;border-radius:14px;border:1px solid #c6a161;box-shadow:0 18px 70px #000b;background:radial-gradient(ellipse at 50% -30%,#403126 0,transparent 66%),linear-gradient(155deg,#17181c,#080c12);font:400 16px/1.6 var(--sans)}
+dialog::backdrop{background:#04070bba;backdrop-filter:blur(6px)}
+.dialog-body{padding:26px clamp(18px,5vw,31px);position:relative}
+.dialog-body .season{font:700 16px/1 var(--serif);width:auto;letter-spacing:.1em;color:var(--gold);margin:0}
+.dialog-body .season span{font-size:1em}
+.dialog-top{display:flex;align-items:center;gap:10px;margin-right:32px}
+.dialog-body .language-switch{font-size:4px;margin-left:auto}
+.close{position:absolute;top:22px;right:14px;width:40px;height:40px;font-size:26px;color:var(--gold)}
+.dialog-body h2{font:700 clamp(24px,6vw,31px)/1.35 var(--serif);color:#ffe1a6;text-align:center;letter-spacing:.06em;margin:.6em 0 .35em}
+.dialog-body p{color:#ede0cc;margin:.7em auto;font-size:15px;text-wrap:pretty}
+.dialog-body .primary{font-size:var(--step);height:13em;margin-top:5.5em}
+.dialog-body .primary span{font-size:5em}
+#gotIt{font:700 20px/1 var(--serif);height:2.6em;margin-top:1em;letter-spacing:.08em}
+.rule-items{list-style:none;margin:1em 0;padding:.7em 0;border-block:1px solid var(--hair);display:grid;gap:10px}
+.rule-items li{display:flex;align-items:center;gap:12px;font-size:14px}
+.rule-items li img{width:36px;height:36px;object-fit:contain;margin-inline:4px}
+.rule-items li:nth-child(2) img{transform:scale(1.26)}
+.rule-items li:nth-child(3) img{transform:rotate(24deg)}
+.rule-items li b{display:block;color:#ffdb99;font-size:16px}
+#pauseDialog,#rewardDialog{text-align:center}
+#issuedCode{display:block;padding:.7em 0;font-size:clamp(14px,3.8vw,18px);letter-spacing:.04em;color:var(--gold);border-block:1px solid var(--hair);overflow-wrap:anywhere}
+#issuedAccount{color:var(--gold)}
+@media (hover:hover){button:hover:not(:disabled),a:hover{filter:brightness(1.15)}.rule-link:hover,.round:hover,.language-switch button:hover{color:#fff2d0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+/* Single portrait stage. The six panels share the mobile art direction on every display. */
+.viewport{background:#080a0e radial-gradient(ellipse at center,#171c24,#090a0d 73%)}
+.shell{width:min(100vw,58dvh,460px);height:min(100dvh,228vw,999px);outline:1px solid #c5a06444}
+@media (min-aspect-ratio: 2/3){
+ .shell{width:min(100vw,46.08dvh,460px);height:min(100dvh,998.4px)}
+}
+.shell>header,.shell>main{--space:calc(100cqh - var(--head) - var(--bottom));--stage:122em}
+main{background:#080b10}
+.arena:before{background-size:100% 100%;mask-image:linear-gradient(black 0%,#000 19%,transparent 55%,transparent 68%,#0005 84%,#0008 100%)}
+body:is([data-mode=home],[data-mode=result],[data-mode=burst],[data-mode=timeout]) .stage{
+ top:calc(var(--head) + .8em);width:var(--stage);mask-image:none
+}
+body:is([data-mode=home],[data-mode=result],[data-mode=burst],[data-mode=timeout]) .scene{
+ inset:4.3%;border-radius:50% 50% 0 0;clip-path:none;mask-image:none;
+}
+.stage .gate{mask-image:linear-gradient(#000 0% 36%,transparent 55%)}
+.stage .scene:after{border-radius:50% 50% 0 0;background:linear-gradient(180deg,#080a1100 52%,#080a110a 64%,#080a11ad 86%,#080a11);box-shadow:inset 0 .4em 1.7em #33070863}
+body[data-mode=home] .stage{mask-image:linear-gradient(black 0 71%,transparent 87%)}
+/* Only the home arch uses the BOYING entrance. The welcome poster and loop share a fixed portrait outline. */
+body[data-mode=home] .stage .scene{background:#0b0a0d}
+body[data-mode=home] .stage .scene:before{
+  content:"";position:absolute;inset:-9.2% -3% 0 6%;
+  background:linear-gradient(180deg,#34160145 0%,#2911032e 20%,#28120152 35%,#241203ab 51%,#0b0a0d 58%),
+             url(boyinggame/images/lounge-hero.webp) center top/100% 58% no-repeat;
+  mask-image:linear-gradient(to right,transparent,#000 7%);
+  filter:blur(.135em);
+  pointer-events:none;
+}
+body[data-mode=home] .stage .scene :is(#sceneStill,video[data-video="welcome-hd"]){
+  -webkit-clip-path:url(#home-portrait);clip-path:url(#home-portrait)
+}
+@container (aspect-ratio > .513){
+ body[data-mode=home] .stage .scene:before{inset:-13.2% 0 0 8%}
+}
+body[data-mode=home] .stage .scene img,body[data-mode=home] .stage .scene video{height:105%;width:105%;inset:-1% -2.5% auto}
+body[data-mode=home] .scene:after{background:linear-gradient(transparent 53%,#08090c20 65%,#08090cd9 82%,#08090c 90%)}
+body[data-mode=home] .arena:before{mask-image:linear-gradient(#000 0% 20%,transparent 58%,transparent 75%,#0003 88%,#000a 100%)}
+body[data-mode=home] .floating{width:16.2%;top:61%;left:10.1%}
+body[data-mode=home] .floating.cut{left:auto;right:9.8%;top:62%;width:16.7%}
+body[data-mode=home] .flare-a{left:14%;top:14%}
+body[data-mode=home] .flare-b{right:12%;top:15%}
+.home{top:calc(var(--head) + var(--space)*.508);left:7.1em;right:7.1em}
+.season{width:99%}
+.home h1{height:20.6em;margin:.4em 0 .35em}
+.home .title-tw{width:100%;object-fit:fill;filter:saturate(.75) brightness(1.07) drop-shadow(0 .55em 1em #290802)}
+.home .intro{font-size:4.1em;line-height:1.5}
+.items{padding:2em 0 1.4em}
+.items .obj{height:9.5em;margin-bottom:.45em}
+.items .legend span{font-size:3.65em;line-height:1.3}
+.items .legend strong{font-size:5.1em}
+.items .danger strong{font-size:3.8em}
+.member-entry{width:100%;gap:2.1em}
+.member-entry label{height:10.6em}
+#startBtn{height:14.3em}
+.home footer{width:98%}
+#accountMsg{position:absolute;bottom:calc(100% + .4em);width:100%;padding:.48em .18em;background:#2b0e10fa;border:1px solid #ce8955;border-radius:.4em;box-shadow:0 .2em 1.1em #040307b0}
+.member-entry:has(#accountMsg:not(:empty)){gap:2.1em}
+body:is([data-mode=play],[data-mode=missed]) .mobile-hud{top:calc(var(--head) + 5em)}
+body:is([data-mode=play],[data-mode=missed]) .play-crest{top:43.3%}
+body:is([data-mode=play],[data-mode=missed]) .stage .scene:after{display:none}
+body[data-mode=missed] .ending-overlay{background:linear-gradient(180deg,#05080d50,transparent 64%,#05070a19)}
+body[data-mode=missed] .ending-card{padding-top:15.2em}
+body[data-mode=missed] .ending-card h2{font-size:9.6em}
+.ending-card .medallion .laurels{filter:drop-shadow(0 .6em .5em #0008)}
+.ending-meter span{background:linear-gradient(90deg,#ad7b36,#ffe08a 90%,#fffbdb);box-shadow:0 0 1.4em #ffc065ae}
+/* End scenes. The real score and countdown sit above separate full-bleed portraits. */
+body:is([data-mode=burst],[data-mode=timeout]) .arena:before{mask-image:linear-gradient(#000 0% 16%,#0007 44%,#000 69% 100%)}
+body:is([data-mode=burst],[data-mode=timeout]) .stage{width:121em;mask-image:linear-gradient(black 0 78%,transparent 97%)}
+body:is([data-mode=burst],[data-mode=timeout]) .stage .scene:after{background:linear-gradient(transparent 64%,#17081112 81%,#100d11 99%);box-shadow:inset 0 .4em 1.3em #33070863}
+body:is([data-mode=burst],[data-mode=timeout]) .stage .scene :is(img,video){inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-overlay{
+ --shine:#ff9621;--accent:#ffb38a;--light:#ffdc84;--deep:#290507;--plate:#1b070e;
+ align-items:flex-end;padding:0 0 calc(var(--bottom) + var(--space)*.072);
+}
+body[data-mode=timeout] .ending-overlay{--shine:#428dd4;--accent:#ffe1a3;--light:#ffe58a;--deep:#06182f;--plate:#050c18}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card{
+ width:88em;height:calc(var(--space)*.35);display:grid;
+ grid-template-rows:1fr 1fr 1fr 1fr;justify-items:center;align-items:center;padding:0;
+ border-radius:2.7em;background:radial-gradient(ellipse at 50% 24%,var(--deep),var(--plate) 54%,#070708 94%);
+ box-shadow:0 0 0 .3em #bc8133,0 0 0 .7em #120e0b,0 1.8em 5.4em #030308f2,inset 0 0 0 .85em #07080b,inset 0 0 0 1.08em #be8f42,inset 0 0 8em #0009
+}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card:before{
+ background:linear-gradient(90deg,transparent,#ffd379,#fff6d2,#ffd379,transparent);height:.37em
+}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card:after{background:var(--gilt);box-shadow:0 0 .3em #ffdd7788}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card [role=alert]{display:contents}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card :is(h2,#endingReason,.ending-total,.ending-meter,.ending-countdown){
+ position:absolute;margin:0;left:50%;transform:translate(-50%,-50%);white-space:nowrap
+}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-card h2{
+ top:31.6%;font:700 min(13.2em,6.18cqh)/1.18 var(--serif);letter-spacing:.07em;padding:0;text-indent:.07em;
+ background:linear-gradient(173deg,#fff5c9 20%,#ffd168 44%,#ffffc5 54%,#e89824 74%,#fff1a5 90%);background-clip:text;color:#ffdd7a;
+ filter:drop-shadow(0 .04em .01em #8b3b00) drop-shadow(0 0 .16em var(--shine)) drop-shadow(0 .06em .12em #000)
+}
+body[data-mode=timeout] .ending-card h2{font-size:min(15.7em,7.2cqh)}
+body:is([data-mode=burst],[data-mode=timeout]) #endingReason{
+ top:48.2%;font:700 min(5.1em,2.5cqh)/1.3 var(--serif);letter-spacing:.06em;text-indent:.06em;color:var(--accent);
+ display:flex;align-items:center;gap:.67em
+}
+body:is([data-mode=burst],[data-mode=timeout]) #endingReason:before,
+body:is([data-mode=burst],[data-mode=timeout]) #endingReason:after{
+ content:"";width:2.3em;height:.38em;
+ background:linear-gradient(90deg,transparent,#f5bc52 90%,#fff2ad);
+ clip-path:polygon(0 43%,84% 43%,92% 0,100% 50%,92% 100%,84% 57%,0 57%)
+}
+body:is([data-mode=burst],[data-mode=timeout]) #endingReason:after{transform:scaleX(-1)}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-total{top:63.8%}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-total b{font-size:min(10em,4.7cqh);color:#ffd887;text-shadow:0 .08em .25em #ff9f203e}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-total span{font-size:min(4.8em,2.2cqh)}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-meter{top:77.6%;height:1.42em;width:73%}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-meter span{background:linear-gradient(#fffac3,#ffbf43 54%,#d98317);box-shadow:0 0 1.5em #ff9a31}
+body:is([data-mode=burst],[data-mode=timeout]) .ending-countdown{top:88.6%;color:#f2d090;font-size:min(4em,1.94cqh)}
+body:is([data-mode=burst],[data-mode=timeout]) .medallion{width:min(50em,23cqh);aspect-ratio:1.91}
+body:is([data-mode=burst],[data-mode=timeout]) .medallion .laurels{width:109%;height:109%;top:-5.8%}
+body:is([data-mode=burst],[data-mode=timeout]) .medal-disc{
+ width:53%;border:0;background:radial-gradient(ellipse at 48% 54%,#a61c10 0,#550509 45%,#270307 63%,#c88928 64%,#ffc852 65%,#3f1603 66%,#0d0808 68%,#a66b11 69%,#ffe490 70%);
+ box-shadow:0 .65em 1.3em #0009,0 0 2.5em #c89a3636
+}
+body[data-mode=burst] .broken-crest{width:66%;transform:rotate(10deg);filter:drop-shadow(0 0 1.6em #ff6d00)}
+.stopwatch{display:none}
+body[data-mode=timeout] .medal-disc{background:none}
+body[data-mode=timeout] .medal-disc img{display:none}
+body[data-mode=timeout] .stopwatch{display:grid;position:absolute;inset:0;place-items:center;filter:drop-shadow(0 .62em .7em #040207)}
+.stopwatch svg{width:100%;position:absolute;bottom:0}
+.stopwatch strong{position:relative;color:var(--light);font:700 min(6.6em,3.05cqh)/1 var(--num);letter-spacing:-.04em;text-shadow:0 0 .4em #ffbe384d}
+body[data-mode=timeout] .stopwatch:after{content:"";position:absolute;inset:-5% 0 auto 27%;width:15%;height:15%;background:#fff7ce;clip-path:polygon(50% 0,58% 41%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:glint 1.4s ease infinite}
+/* Results keep the character area clear of the score and reward information. */
+body[data-mode=result] .stage{width:120em;mask-image:linear-gradient(#000 0 36%,#0008 47%,transparent 55%)}
+body[data-mode=result] .stage .scene :is(img,video){inset:-3% 0 auto;height:100%;width:100%}
+body[data-mode=result] .stage .scene:after{background:linear-gradient(transparent 28%,#080b1066 41%,#080b10 57%)}
+body[data-mode=result] .arena:before{mask-image:linear-gradient(#000c 0 22%,#0001 46%,transparent 70%,#0008 100%)}
+.results-poster{top:calc(var(--head) + var(--space)*.315);bottom:calc(var(--bottom) + 1.25em)}
+.result-summary .rule-line{width:79%}
+.score-result .laurels{height:26.5em;width:78em;bottom:-3em}
+.score-result strong{font-variant-numeric:tabular-nums}
+.result-stats{padding:3em 0 2.2em}
+.member-card{padding-block:4em 4.2em}
+.member-card:has(#rewardError:not(:empty)){padding-block:2.6em 2.8em}
+.member-card dl{gap:1.85em;margin-bottom:3.6em}
+.member-card dd{overflow-wrap:anywhere;min-width:0;text-align:right}
+#rewardCode.has-code{font:600 3.2em/1.3 ui-monospace,monospace;user-select:all;-webkit-user-select:all}
+@container (max-aspect-ratio: 44/100){
+ body[data-mode=home] .stage{width:126em}
+ body:is([data-mode=burst],[data-mode=timeout]) .stage{width:128em}
+}
+@container (aspect-ratio > .48) {
+ .shell>main,.shell>header{--head:calc(14em + var(--safe));--bottom:max(2em,env(safe-area-inset-bottom,0px))}
+ .home{top:calc(var(--head) + var(--space)*.492)}
+ body[data-mode=home] .stage{width:114em;mask-image:linear-gradient(#000 0 70%,transparent 84%)}
+ body[data-mode=home] .floating{top:60%} body[data-mode=home] .floating.cut{top:61%}
+ .results-poster{top:calc(var(--head) + var(--space)*.312)}
+ body[data-mode=result] .stage{width:115em;mask-image:linear-gradient(#000 0 34%,#0008 45%,transparent 54%)}
+ .home h1{height:19.5em}
+ .items{padding-block:1.1em}
+ .items .obj{height:8.9em}
+ .member-entry label{height:10.2em}
+ #startBtn{height:13em}
+ .member-card{padding-block:3.2em}
+ .member-card dl{gap:1.3em;margin-bottom:2.5em}
+ .result-stats{padding-block:1.8em}
+ .score-result{height:22em}
+ .score-result .laurels{height:24em;width:72em}
+ body:is([data-mode=burst],[data-mode=timeout]) .stage{width:114em}
+}
+@container (aspect-ratio > .513){
+ .shell>main,.shell>header{--head:calc(13.6em + var(--safe));--bottom:max(1.2em,env(safe-area-inset-bottom,0px))}
+ .home{top:calc(var(--head) + var(--space)*.476)}
+ body[data-mode=home] .stage{width:110em;mask-image:linear-gradient(black 0 63%,transparent 78%)}
+ body[data-mode=home] .stage .scene :is(img,video){width:100%;height:100%;inset:-4% 0 auto}
+ body[data-mode=home] .floating{top:54%}body[data-mode=home] .floating.cut{top:54%}
+ .home h1{height:18.4em;margin-block:.22em}
+ .home .title-tw{width:91%}
+ .home .title-cn{font-size:16em}
+ .home .intro{font-size:3.9em;line-height:1.3}
+ .member-entry{gap:1.9em}
+ .items{padding-block:1.2em}
+ .items .obj{height:8em;margin-bottom:.3em}
+ .obj img{width:10.8em}.large .obj img{width:12.4em}.danger .obj img{width:4em}
+ #startBtn{height:12.2em}
+ .home footer{min-height:8em}
+ .results-poster{top:calc(var(--head) + var(--space)*.302);bottom:var(--bottom)}
+ body[data-mode=result] .stage{width:110em;mask-image:linear-gradient(#000 0 32%,#0008 42%,transparent 50%)}
+ .member-card{padding-block:2.65em 3em}
+ .member-card dl{gap:.88em;margin-bottom:2em}
+ .result-stats{padding-block:1.46em}
+ .result-stats dt{gap:.8em}
+ .result-stats dt img,.result-stats dt .ico{height:5.25em}
+ .score-result{height:19em}
+ .score-result .laurels{height:21.7em;width:70em;bottom:-2.6em}
+ .score-result strong{font-size:min(12.6em,var(--score-font))}
+ #claimBtn,.result-button{height:10.9em}
+ body:is([data-mode=burst],[data-mode=timeout]) .stage{width:110em}
+ body:is([data-mode=burst],[data-mode=timeout]) .ending-overlay{padding-bottom:calc(var(--bottom) + var(--space)*.055)}
+}
+@container (aspect-ratio > .55){
+ .home{top:calc(var(--head) + var(--space)*.466)}
+ body[data-mode=home] .stage{mask-image:linear-gradient(black 0 61%,transparent 72%)}
+ .member-entry label{height:9.8em}
+ .home h1{height:17em}
+ .home .title-tw{width:86%}
+ .home .title-cn{font-size:14.8em}
+ .items{padding-block:1em}
+ .member-card dl{gap:.54em;margin-bottom:1.8em}
+ .member-card{padding-block:2.2em}
+ .results-poster{top:calc(var(--head) + var(--space)*.296)}
+ .result-stats{padding-block:1.1em}
+}
+@media(prefers-reduced-motion:reduce){.stopwatch:after{animation:none!important}}
+.sample *,.sample *:after,.sample *:before{animation:none!important;transition:none!important}
+.sample #memberAccount{font-size:4.05em}
+</style>
+</head>
+<body data-mode="home">
+<div class="viewport">
+ <div class="shell">
+  <header>
+    <div class="result-navigation">
+      <button class="round" id="resultHome" data-label="home" aria-label="首頁"><svg aria-hidden="true" class="ico i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.5 12 2.8l10 7.7M5 9v11h5v-6h4v6h5V9"/></svg></button>
+      <button class="round" id="resultRules" data-label="rules" aria-label="遊戲規則"><svg aria-hidden="true" class="ico i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1.1-2 1-2 2.7M12 17.3v.1"/></svg></button>
+    </div>
+    <div class="brand"><img class="brand-logo" src="boyinggame/images/boying-logo-gold.png" alt="博盈國際會 BOYING International Club"></div>
+    <div class="top-controls">
+      <button class="round" id="pauseBtn" data-label="pause" aria-label="暫停遊戲" hidden><svg aria-hidden="true" class="ico i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 6v12m6.8-12v12" stroke-width="2.8"/></svg></button>
+      <div class="language-switch" role="group" data-label="language" aria-label="文字語言">
+        <button type="button" data-language="tw" lang="zh-Hant-TW" aria-label="繁體中文" aria-pressed="true">繁</button>
+        <button type="button" data-language="cn" lang="zh-Hans-CN" aria-label="简体中文" aria-pressed="false">简</button>
+      </div>
+      
+      <button class="round" id="soundBtn" aria-pressed="false" aria-label="開啟音效"><svg aria-hidden="true" class="ico i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><g class="on"><path d="M15.5 8.5A5.5 5.5 0 0 1 15.5 15.5M18.2 5.5A9 9 0 0 1 18.2 18.5"/></g><path class="off" d="M16 9l6 6m0-6-6 6"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="portal" id="portal">
+      <div class="arena" id="arena">
+        <div class="stage" aria-hidden="true">
+          <div class="scene" id="scene">
+           <img id="sceneStill" src="boyinggame/images/welcome-hd.webp" alt="">
+           <video data-video="welcome-hd" muted playsinline webkit-playsinline disablepictureinpicture preload="none" loop hidden aria-hidden="true">
+            <source src="boyinggame/videos/welcome-hd.mp4" type="video/mp4">
+            <source src="boyinggame/videos/welcome-hd.webm" type="video/webm">
+          </video>
+          <video data-video="bomb-reaction" muted playsinline webkit-playsinline disablepictureinpicture preload="none" hidden aria-hidden="true">
+            <source src="boyinggame/videos/bomb-reaction.mp4" type="video/mp4">
+            <source src="boyinggame/videos/bomb-reaction.webm" type="video/webm">
+          </video>
+          <video data-video="time-up" muted playsinline webkit-playsinline disablepictureinpicture preload="none" hidden aria-hidden="true">
+            <source src="boyinggame/videos/time-up.mp4" type="video/mp4">
+            <source src="boyinggame/videos/time-up.webm" type="video/webm">
+          </video>
+          <video data-video="results-hd" muted playsinline webkit-playsinline disablepictureinpicture preload="none" loop hidden aria-hidden="true">
+            <source src="boyinggame/videos/results-hd.mp4" type="video/mp4">
+            <source src="boyinggame/videos/results-hd.webm" type="video/webm">
+          </video>
+        
+          </div>
+          <svg aria-hidden="true" class="gate" viewBox="0 0 440 440" fill="none">
+    <defs>
+      <!-- The home loop and its poster use the same fixed portrait framing. -->
+      <clipPath id="home-portrait" clipPathUnits="objectBoundingBox">
+        <path transform="scale(.001041667)" d="
+          M0 665 L46 684 Q24 625 78 592 Q58 548 110 517 Q62 477 126 410 L130 392 Q115 387 125 351 L111 332 L115 287 L127 293 L133 264 L145 251 Q149 227 162 220 L154 244 Q177 209 199 200 Q226 169 270 177 Q276 176 286 182 Q328 166 377 241 Q413 277 419 340 L424 372 L429 409 Q430 420 419 428 L405 462 Q405 496 416 537 L412 583 L429 632 Q442 586 457 561 Q478 523 539 525 L533 510 Q518 494 521 480 L513 497 Q482 466 513 428 Q481 432 481 406 Q501 424 519 388 Q511 361 518 340 Q498 358 508 380 Q493 363 518 328 L539 295 Q511 320 499 302 Q520 310 528 262 Q517 224 559 200 Q547 178 579 169 Q587 119 621 120 Q608 129 627 140 Q669 85 724 99 Q769 132 772 104 Q779 119 761 128 Q821 143 824 125 Q833 137 819 152 Q842 153 853 171 Q875 183 875 166 Q885 184 869 192 Q892 214 905 246 Q934 261 942 243 Q940 272 914 275 Q941 297 942 330 L960 341 V960 H0Z"/>
+      </clipPath>
+      <linearGradient id="brass" x2="1" y2="0">
+        <stop stop-color="#926131"/><stop offset=".21" stop-color="#ebba68"/><stop offset=".32" stop-color="#fff6c0"/><stop offset=".4" stop-color="#b38142"/><stop offset=".53" stop-color="#fff2bc"/><stop offset=".66" stop-color="#cf9448"/><stop offset=".8" stop-color="#ffe9a8"/><stop offset="1" stop-color="#8a5524"/>
+      </linearGradient>
+      <path id="lotus" d="M0 2C-4-5-4-10 0-20 4-10 4-5 0 2ZM-3 2Q-12-3-13-13Q-5-8-3 2ZM3 2Q12-3 13-13Q5-8 3 2ZM-8 2Q-16 2-20-6Q-12-6-8 2ZM8 2Q16 2 20-6Q12-6 8 2Z"/>
+    </defs>
+    <g transform="translate(220 220)" stroke="url(#brass)"><circle r="214" stroke-width=".75"/><circle r="202" stroke-width="2.2"/><circle r="198.5" stroke-width=".65"/><circle r="194" stroke-width=".65" opacity=".6"/><g stroke="#c79855" opacity=".75"><g transform="rotate(-112)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(-110)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-108)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-106)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-104)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-102)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-100)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-98)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(-96)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-94)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-92)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-90)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-88)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-86)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-84)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(-82)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-80)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-78)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-76)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-74)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-72)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-70)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(-68)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-66)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-64)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-62)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-60)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-58)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-56)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(-54)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-52)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-50)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-48)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-46)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-44)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-42)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(-40)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-38)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-36)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-34)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-32)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-30)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-28)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(-26)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-24)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-22)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-20)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-18)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-16)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-14)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(-12)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-10)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-8)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-6)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(-4)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(-2)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(0)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(2)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(4)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(6)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(8)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(10)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(12)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(14)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(16)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(18)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(20)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(22)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(24)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(26)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(28)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(30)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(32)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(34)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(36)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(38)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(40)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(42)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(44)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(46)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(48)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(50)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(52)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(54)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(56)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(58)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(60)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(62)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(64)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(66)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(68)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(70)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(72)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(74)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(76)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(78)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(80)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(82)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(84)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g><g transform="rotate(86)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(88)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(90)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(92)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(94)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(96)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(98)"><path d="M0 -204v-8" stroke-width="1"/></g><g transform="rotate(100)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(102)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(104)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(106)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(108)"><path d="M0 -204v-4" stroke-width="0.75"/></g><g transform="rotate(110)"><path d="M0 -204v-2" stroke-width="0.75"/></g><g transform="rotate(112)"><path d="M0-217l3 9-3 10-3-10Z" fill="#f3d898" stroke="none"/></g></g>
+    <g stroke="#fcd88c" stroke-width=".8" fill="#1a1510"><use href="#lotus" transform="translate(0 -201) scale(.95)"/></g>
+    </g></svg>
+          <div class="star flare-a"></div><div class="star flare-b"></div>
+          <div class="display-items">
+            <img class="floating whole" src="boyinggame/images/ingot.webp" alt="">
+            <img class="floating cut" src="boyinggame/images/ingot-split.webp" alt="">
+          </div>
+        </div>
+        <div class="play-crest" aria-hidden="true"><img src="boyinggame/images/square-logo.svg" alt=""></div>
+        <div class="dust" aria-hidden="true"></div>
+        <canvas id="field" data-label="playfield" aria-label="遊戲區，滑動切開元寶並避開鞭炮"></canvas>
+        <div class="mobile-hud">
+          <div class="hud-score"><span data-copy="points">積分</span><b data-score>0</b></div>
+          <div class="clock-dial">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="47" stroke="#493624" stroke-width="2.8" fill="#070b13"/>
+              <circle class="clock-progress" pathLength="1" cx="50" cy="50" r="47" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="41" stroke="#b98d50" stroke-width="3" fill="none" stroke-dasharray=".75 4.975"/>
+            </svg>
+            <span data-copy="playTime">剩餘時間</span><b data-time>00:30</b>
+          </div>
+          <div class="hud-life"><span>漏接</span><div class="crosses" data-misses><i><em>×</em></i><i><em>×</em></i><i><em>×</em></i></div></div>
+        </div>
+        <div class="gesture" id="gesture" hidden><svg aria-hidden="true" class="ico i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13V6a1.5 1.5 0 0 1 3 0v6-2a1.5 1.5 0 1 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v3l-2 5H10l-5.6-6.6a1.5 1.5 0 1 1 2.2-2zM5 6a5 5 0 0 1 10 0"/></svg><span data-copy="gesture">滑動切開元寶</span></div>
+        <div id="endingNotice" class="ending-overlay" hidden>
+          <div class="ending-card">
+            <div class="medallion">
+              <svg class="laurels" preserveAspectRatio="none" aria-hidden="true" viewBox="-92 -91 184 100"><g transform="translate(0 -2)" fill="#dfba79"><g transform="scale(-1,1)"><path d="M-6 0 C-46-2-72-22-64-69" stroke="#bd914c" fill="none" stroke-width="1.2"/><g transform="translate(-17.64 -2.40) rotate(17.0) scale(0.76)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-25.52 -5.14) rotate(24.5) scale(0.79)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-32.96 -8.86) rotate(32.0) scale(0.8200000000000001)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-39.84 -13.48) rotate(39.5) scale(0.85)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-46.04 -18.93) rotate(47.0) scale(0.88)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-51.45 -25.12) rotate(54.5) scale(0.91)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-55.98 -31.94) rotate(62.0) scale(0.94)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-59.55 -39.28) rotate(69.5) scale(0.97)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-62.10 -47.00) rotate(77.0) scale(1.0)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-63.59 -54.98) rotate(84.5) scale(1.03)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><path d="M-64-64 Q-57-71-60-84Q-69-75-64-64Z"/></g><g transform="scale(1,1)"><path d="M-6 0 C-46-2-72-22-64-69" stroke="#bd914c" fill="none" stroke-width="1.2"/><g transform="translate(-17.64 -2.40) rotate(17.0) scale(0.76)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-25.52 -5.14) rotate(24.5) scale(0.79)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-32.96 -8.86) rotate(32.0) scale(0.8200000000000001)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-39.84 -13.48) rotate(39.5) scale(0.85)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-46.04 -18.93) rotate(47.0) scale(0.88)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-51.45 -25.12) rotate(54.5) scale(0.91)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-55.98 -31.94) rotate(62.0) scale(0.94)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-59.55 -39.28) rotate(69.5) scale(0.97)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-62.10 -47.00) rotate(77.0) scale(1.0)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-63.59 -54.98) rotate(84.5) scale(1.03)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><path d="M-64-64 Q-57-71-60-84Q-69-75-64-64Z"/></g></g></svg>
+              <div class="medal-disc">
+                <img class="broken-crest" src="boyinggame/images/cracker-crest.webp" alt="">
+                <div class="stopwatch" aria-hidden="true">
+                  <svg viewBox="0 0 100 122" fill="none">
+                    <defs>
+                      <linearGradient id="watchGold" x1="0" x2=".78" y1=".06" y2="1">
+                        <stop stop-color="#90500a"/><stop offset=".16" stop-color="#ffdb68"/><stop offset=".23" stop-color="#fff4b1"/><stop offset=".4" stop-color="#be6413"/><stop offset=".52" stop-color="#ffd053"/><stop offset=".67" stop-color="#fff4b1"/><stop offset=".81" stop-color="#ffa01a"/><stop offset="1" stop-color="#89460a"/>
+                      </linearGradient>
+                      <radialGradient id="watchFace" cx=".5" cy=".3" r=".75"><stop stop-color="#293c51"/><stop offset=".6" stop-color="#070f1d"/><stop offset="1" stop-color="#030509"/></radialGradient>
+                    </defs>
+                    <g stroke="url(#watchGold)">
+                      <rect x="38" y="3" width="24" height="16" rx="8" stroke-width="4"/>
+                      <path d="M40 14H60L57 21V27H43V21Z" fill="url(#watchGold)" stroke-width=".8"/>
+                      <path d="M45 15v9m3-9v9m4-9v9m3-9v9" stroke="#6a3611" stroke-width="1"/>
+                      <circle cx="50" cy="72" r="47.5" fill="#713400" stroke-width="3"/>
+                      <circle cx="50" cy="72" r="43.7" fill="url(#watchFace)" stroke-width="5"/>
+                      <circle cx="50" cy="72" r="40" stroke-width="1"/>
+                      <circle cx="50" cy="72" r="35.5" pathLength="120" stroke-dasharray=".34 1.66" stroke-width="3.5"/>
+                      <circle cx="50" cy="72" r="34.1" transform="rotate(-.65 50 72)" stroke-dasharray=".72 9.28" pathLength="120" stroke-width="6.3"/>
+                    </g>
+                    <path d="M8.5 55Q19 30 46 28" stroke="#fff9ba" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <strong>00:00</strong>
+                </div>
+                <img class="lost-crest" src="boyinggame/images/ingot-split.webp" alt="">
+              </div>
+            </div>
+            <div role="alert" aria-atomic="true">
+              <h2 class="foil" id="endingTitle" data-copy="gameOver">遊戲結束</h2>
+              <p id="endingReason" data-copy="missNotice">已漏接 3 個元寶</p>
+              <span class="sr" data-copy="resultsSoon">3 秒後顯示成績</span>
+            </div>
+            <div class="ending-total"><span data-copy="total">總積分</span><b id="endingScore">0</b></div>
+            <div class="ending-meter" aria-hidden="true"><span></span></div>
+            <div class="ending-countdown" aria-hidden="true"><svg aria-hidden="true" class="ico i-time" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14M5 21h14M7 3c0 7 2.5 7.4 5 9-2.5 1.6-5 2-5 9M17 3c0 7-2.5 7.4-5 9 2.5 1.6 5 2 5 9"/></svg><span id="endingCountdown">3 秒後顯示成績</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="home" id="home">
+      <div class="intro-block">
+        <div class="season rule-line"><b>2027</b><i></i><span data-copy="season">羊年新春挑戰</span></div>
+        <h1 tabindex="-1"><img class="title-tw" src="boyinggame/images/title-foil-tw.webp" alt="金羊斬福" draggable="false"><span class="title-cn foil" lang="zh-Hans-CN">金羊斩福</span></h1>
+        <p class="intro" data-copy="intro">滑動切開元寶，避開鞭炮。</p>
+      </div>
+      <div class="items" data-label="items" aria-label="遊戲道具與分數">
+        <div class="legend small"><div class="obj"><img src="boyinggame/images/ingot.webp" alt=""></div><span data-copy="small">小元寶</span><strong>+100</strong></div>
+        <div class="legend large"><div class="obj"><img src="boyinggame/images/ingot.webp" alt=""></div><span data-copy="large">大元寶</span><strong>+300</strong></div>
+        <div class="legend danger"><div class="obj"><img src="boyinggame/images/cracker.webp" alt=""></div><span>鞭炮</span><strong data-copy="gameOver">遊戲結束</strong></div>
+      </div>
+      <form class="member-entry" id="accountForm" novalidate>
+        <label for="memberAccount"><svg aria-hidden="true" class="ico i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.7" r="4.1"/><path d="M4.1 20c.25-4 3.5-6.3 7.9-6.3s7.65 2.3 7.9 6.3"/></svg><span class="sr" data-copy="accountLabel">會員帳號</span><input id="memberAccount" name="member" type="text" maxlength="32" required autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="accountMsg" placeholder="會員帳號"></label>
+        <span id="accountMsg" aria-live="polite"></span>
+        <button class="primary" id="startBtn" type="submit"><i class="sparkle"></i><span data-copy="start">開始挑戰</span><i class="sparkle"></i></button>
+      </form>
+      <footer>
+        <div class="best"><svg aria-hidden="true" class="ico i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 4h11.4v4.5c0 4.3-2.4 6.8-5.7 6.8s-5.7-2.5-5.7-6.8ZM6 6H2.5C2.5 10 4 12 7.3 12M18 6h3.5c0 4-1.5 6-4.8 6M12 15.5V20m-4 0h8"/></svg><span data-copy="best">個人最高</span><b id="best">—</b><small>分</small></div>
+        <button class="rule-link" id="rulesBtn"><svg aria-hidden="true" class="ico i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1.1-2 1-2 2.7M12 17.3v.1"/></svg><span data-copy="rules">遊戲規則</span></button>
+      </footer>
+    </section>
+    <section class="results-poster" id="result" hidden aria-labelledby="resultHead">
+      <div class="result-summary">
+        <div class="rule-line"><h2 id="resultHead" data-copy="result" tabindex="-1">挑戰結果</h2></div>
+        <div class="score-result"><svg class="laurels" preserveAspectRatio="none" aria-hidden="true" viewBox="-92 -91 184 100"><g transform="translate(0 -2)" fill="#dfba79"><g transform="scale(-1,1)"><path d="M-6 0 C-46-2-72-22-64-69" stroke="#bd914c" fill="none" stroke-width="1.2"/><g transform="translate(-17.64 -2.40) rotate(17.0) scale(0.76)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-25.52 -5.14) rotate(24.5) scale(0.79)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-32.96 -8.86) rotate(32.0) scale(0.8200000000000001)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-39.84 -13.48) rotate(39.5) scale(0.85)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-46.04 -18.93) rotate(47.0) scale(0.88)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-51.45 -25.12) rotate(54.5) scale(0.91)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-55.98 -31.94) rotate(62.0) scale(0.94)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-59.55 -39.28) rotate(69.5) scale(0.97)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-62.10 -47.00) rotate(77.0) scale(1.0)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-63.59 -54.98) rotate(84.5) scale(1.03)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><path d="M-64-64 Q-57-71-60-84Q-69-75-64-64Z"/></g><g transform="scale(1,1)"><path d="M-6 0 C-46-2-72-22-64-69" stroke="#bd914c" fill="none" stroke-width="1.2"/><g transform="translate(-17.64 -2.40) rotate(17.0) scale(0.76)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-25.52 -5.14) rotate(24.5) scale(0.79)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-32.96 -8.86) rotate(32.0) scale(0.8200000000000001)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-39.84 -13.48) rotate(39.5) scale(0.85)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-46.04 -18.93) rotate(47.0) scale(0.88)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-51.45 -25.12) rotate(54.5) scale(0.91)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-55.98 -31.94) rotate(62.0) scale(0.94)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-59.55 -39.28) rotate(69.5) scale(0.97)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-62.10 -47.00) rotate(77.0) scale(1.0)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><g transform="translate(-63.59 -54.98) rotate(84.5) scale(1.03)"><path d="M0 0Q-13-1-16-11Q-5-10 0 0M2 0Q-9 4-15 1Q-10 12 2 0"/></g><path d="M-64-64 Q-57-71-60-84Q-69-75-64-64Z"/></g></g></svg><span data-copy="total">總積分</span><strong id="finalScore">0</strong></div>
+      </div>
+      <dl class="result-stats">
+        <div><dt><svg aria-hidden="true" class="ico i-combo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 2.2L4 13h6l-1 8.8L20 10h-7z" fill="currentColor" stroke-width="1"/></svg><span data-copy="bestCombo">最高連擊</span></dt><dd id="finalCombo">×0</dd></div>
+        <div><dt><img src="boyinggame/images/ingot.webp" alt=""><span data-copy="slicedSmall">切中小元寶</span></dt><dd id="finalSmall">0</dd></div>
+        <div><dt><img src="boyinggame/images/ingot.webp" alt=""><span data-copy="slicedLarge">切中大元寶</span></dt><dd id="finalLarge">0</dd></div>
+        <div><dt><img class="cracker" src="boyinggame/images/cracker.webp" alt=""><span data-copy="bombHit">誤切鞭炮</span></dt><dd id="finalBomb">0</dd></div>
+      </dl>
+      <section class="member-card" data-label="reward" aria-label="活動獎勵">
+        <dl>
+          <div><dt data-copy="accountLabel">會員帳號</dt><dd id="resultMember">—</dd></div>
+          <div><dt data-copy="rewardStatusLabel">領獎資格</dt><dd id="rewardStatus" role="status">—</dd></div>
+          <div><dt data-copy="codeLabel">兌換碼</dt><dd id="rewardCode">—</dd></div>
+        </dl>
+        <button class="primary" type="button" id="claimBtn"><svg aria-hidden="true" class="ico i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx=".8"/><path d="M5 12v8h14v-8M12 8v12M12 8C6 8 5 7.2 5 5.4 5 2 10 1 12 8 14 1 19 2 19 5.4 19 7.2 18 8 12 8Z"/></svg><span id="claimLabel">領取獎勵</span></button>
+        <div id="rewardError" role="status"></div>
+      </section>
+      <div class="result-actions">
+        <button class="result-button" id="replayBtn"><svg aria-hidden="true" class="ico i-again" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.5 8.5 0 1 1 2.3 8M4 4.7V10h5.3"/></svg><span data-copy="replay">再來一局</span></button>
+        <a class="result-button" id="experienceLink" href="https://t.me/BOYIN_INTERNATIONL_CLUB" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="ico i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l5.6 4.1L12 4l3.4 6.6L21 6.5l-2 10H5ZM6 20h12"/></svg><span data-copy="experience">開啟尊享體驗</span></a>
+      </div>
+    </section>
+  </main>
+  <dialog id="rulesDialog" aria-labelledby="ruleHead"><div class="dialog-body"><button class="close" id="closeRules" data-label="closeRules" aria-label="關閉規則">×</button><div class="dialog-top"><div class="season"><span data-copy="title">金羊斬福</span></div><div class="language-switch" role="group" data-label="language" aria-label="文字語言">
+        <button type="button" data-language="tw" lang="zh-Hant-TW" aria-label="繁體中文" aria-pressed="true">繁</button>
+        <button type="button" data-language="cn" lang="zh-Hans-CN" aria-label="简体中文" aria-pressed="false">简</button>
+      </div></div><h2 id="ruleHead" data-copy="rules">遊戲規則</h2><p data-copy="rulesIntro">用手指滑過元寶，電腦可按住滑鼠拖曳。每局限時 30 秒，時間到時會顯示總積分，3 秒後顯示成績。</p><ul class="rule-items"><li><img src="boyinggame/images/ingot.webp" alt=""><div><b data-copy="small">小元寶</b><span data-copy="smallValue">每個 100 分</span></div></li><li><img src="boyinggame/images/ingot.webp" alt=""><div><b data-copy="large">大元寶</b><span data-copy="largeValue">每個 300 分</span></div></li><li><img src="boyinggame/images/cracker.webp" alt=""><div><b>鞭炮</b><span data-copy="bombRule">切中鞭炮即結束本局，3 秒後顯示成績。</span></div></li></ul><p data-copy="missRule">每漏接一個元寶會亮起一個 ×。漏接三個時會顯示「遊戲結束」，3 秒後結算。結算後可立即再玩。</p><p data-copy="oneClaimRule">每個測試帳號限領一次獎勵，挑戰次數不限。</p><button id="gotIt" class="primary">知道了</button></div></dialog>
+<dialog id="rewardDialog" aria-labelledby="rewardHead">
+  <div class="dialog-body">
+    <button class="close" id="closeReward" data-label="closeDialog" aria-label="關閉">×</button>
+    <h2 id="rewardHead">測試獎勵已領取</h2>
+    <p><span data-copy="accountLabel">會員帳號</span> · <b id="issuedAccount"></b></p>
+    <p data-copy="testRewardNote">此為測試兌換碼。每個帳號於活動期間限領一次，領取後可繼續挑戰。</p>
+    <strong id="issuedCode"></strong>
+    <button type="button" class="primary" id="rewardOK" data-copy="gotIt">知道了</button>
+  </div>
+</dialog>
+<dialog id="pauseDialog" aria-labelledby="pauseHead"><div class="dialog-body"><div class="dialog-top"><div class="season"><span data-copy="title">金羊斬福</span></div><div class="language-switch" role="group" data-label="language" aria-label="文字語言">
+        <button type="button" data-language="tw" lang="zh-Hant-TW" aria-label="繁體中文" aria-pressed="true">繁</button>
+        <button type="button" data-language="cn" lang="zh-Hans-CN" aria-label="简体中文" aria-pressed="false">简</button>
+      </div></div><h2 id="pauseHead" data-copy="paused">遊戲暫停</h2><p data-copy="pauseHint">準備好後，繼續本局挑戰。</p><button id="resumeBtn" class="primary"><span data-copy="resume">繼續挑戰</span></button></div></dialog>
+
+ </div>
+</div>
+
+<audio id="explosion" src="boyinggame/sounds/bomb-impact.mp3" preload="auto"></audio>
+<audio id="backgroundMusic" src="boyinggame/sounds/lunar-new-year-bgm.mp3" loop preload="metadata"></audio>
+<div class="sr" id="announce" role="status" aria-live="polite"></div>
+
+<!-- Six-screen review. This template stays inactive while the game is running. -->
+<template id="reviewLayout">
+<style>
+*{box-sizing:border-box}body{color:#f8dfae;background:radial-gradient(ellipse at 50% 0,#1b1c20,#07090f 55%);margin:0;min-height:100dvh;font:16px/1.5 system-ui,sans-serif;}
+main{max-width:2400px;margin:auto;padding:clamp(16px,2vw,52px) 1.55vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:2vw;border-bottom:1px solid #d2aa6045;padding-bottom:2vw}
+header img{width:clamp(140px,15vw,345px)}aside{display:flex;align-items:center;gap:1.6em}a,button{font:inherit;text-decoration:none;background:transparent;border:none;color:#dfbf86;cursor:pointer}a{border:1px solid #b78c4b;padding:.53em 1.45em;border-radius:5px;font:600 15px system-ui,sans-serif}a:hover,button:hover,button[aria-pressed=true]{color:#fff4d8}button[aria-pressed=true]{border-bottom:1px solid #e1b462}button{padding:.36em .45em}nav{display:flex;align-items:center;gap:.7em}section{display:grid;gap:.87vw;grid-template-columns:repeat(6,minmax(0,1fr));padding-top:2.6vw}figure{margin:0;min-width:0}iframe{display:block;aspect-ratio:320/696;border:none;width:100%;pointer-events:none;background:#05070a;box-shadow:0 0 0 1px #cb9d585e,0 1.5vw 2.8vw #0005}figcaption{text-align:center;font-weight:400;letter-spacing:.02em;font-size:clamp(14px,1.08vw,22px);padding-top:1.15em;color:#ecd1a5}h1{font:500 2vw serif;letter-spacing:.1em;margin:0}header>div{display:flex;gap:2em;align-items:center}
+@media(max-width:1090px){section{grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}h1{font-size:22px}}
+@media(max-width:760px){section{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}h1{display:none}aside{gap:1em}a{font-size:14px;padding:.5em .8em}}
+@media(max-width:520px){main{padding:5vw}header{padding-bottom:5vw}nav{gap:.2em}aside{gap:.5em}header img{width:35vw}section{grid-template-columns:1fr;padding-top:6vw}figure{display:flex;flex-direction:column-reverse;gap:10px}figcaption{padding-top:.4em;text-align:left;font-size:17px}iframe{width:100%;aspect-ratio:320/696} }
+figure{position:relative}figure>button{position:absolute;inset:0;width:100%;cursor:zoom-in}
+figure:focus-within iframe,figure:hover iframe{box-shadow:0 0 0 1px #ffdf96,0 0 21px #e1ad5521}
+dialog{padding:0;background:transparent;border:0;margin:auto;overflow:visible;max-width:96vw;max-height:96dvh}
+dialog::backdrop{background:#03060bf4}
+dialog iframe{width:min(90vw,41.38dvh);max-height:90dvh;pointer-events:none}
+dialog button{position:absolute;right:-45px;top:0;font-size:30px;line-height:1.1;color:#fff;z-index:1}
+@media(max-width:540px){dialog button{right:0;top:-36px}}
+</style>
+<main><header><div><img alt="BOYING International Club" src="boyinggame/images/boying-logo-gold.png"><h1>金羊斬福</h1></div><aside><nav aria-label="Language"><button aria-pressed="true" data-lang="tw">繁</button><button aria-pressed="false" data-lang="cn">简</button></nav><a href="index.html">開始挑戰</a></aside></header>
+<section aria-label="BOYING"></section></main><dialog aria-label="Screen detail"><button type="button" aria-label="Close">×</button></dialog>
+</template>
+<script>
+'use strict';
+
+// Open the same file with ?preview=1 for the six-screen review.
+function openReview() {
+  const layout=document.getElementById('reviewLayout').content;
+  document.getElementById('gameTheme').remove();
+  document.body.removeAttribute('data-mode');
+  document.body.replaceChildren(layout);
+
+  const gameURL=new URL(location.href);
+  gameURL.searchParams.delete('preview');
+  gameURL.hash='';
+  const play=document.querySelector('header a');
+  play.href=gameURL.href;
+
+  const screens=['home','play','missed','burst','timeout','result'];
+  const labels={
+    tw:['首頁','挑戰中','漏接三個元寶','誤切鞭炮','時間到','挑戰結果'],
+    cn:['首页','挑战中','漏接三个元宝','误切鞭炮','时间到','挑战结果']
+  };
+  const grid=document.querySelector('section');
+  const buttons=document.querySelectorAll('nav button');
+  const viewer=document.querySelector('dialog');
+  viewer.querySelector('button').onclick=()=>viewer.close();
+  viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+  viewer.addEventListener('close',()=>viewer.querySelector('iframe')?.remove());
+
+  function renderReview(language){
+    const cn=language==='cn';
+    document.documentElement.lang=cn?'zh-Hans-CN':'zh-Hant-TW';
+    const title=cn?'金羊斩福':'金羊斬福';
+    document.title='BOYING • '+title;
+    document.querySelector('h1').textContent=title;
+    play.textContent=cn?'开始挑战':'開始挑戰';
+    buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===language));
+    grid.replaceChildren();
+    for(const [i,sample] of screens.entries()){
+      const label=labels[language][i];
+      const figure=document.createElement('figure');
+      const view=document.createElement('iframe');
+      view.title=label;
+      view.tabIndex=-1;
+      view.src=gameURL.href+'#design-'+sample+'-'+language;
+      const caption=document.createElement('figcaption');
+      caption.textContent=label;
+      const zoom=document.createElement('button');
+      zoom.type='button';
+      zoom.setAttribute('aria-label','放大'+label);
+      zoom.onclick=()=>{viewer.append(view.cloneNode(false));viewer.showModal()};
+      figure.append(view,caption,zoom);
+      grid.append(figure);
+    }
+  }
+  buttons.forEach(button=>button.onclick=()=>renderReview(button.dataset.lang));
+  renderReview('tw');
+}
+
+// All flight positions use fractions of the playfield, so rotating the screen preserves a throw.
+const RULES = Object.freeze({ seconds:30, misses:3, points:{small:100,large:300} });
+class IngotRound {
+  constructor(events,random=Math.random) { this.events=events;this.random=random;this.reset(); }
+  reset() {
+    this.live=true; this.elapsed=0; this.score=0; this.hits={small:0,large:0};
+    this.misses=0; this.combo=0; this.bestCombo=0; this.lastHit=-10;
+    this.items=[]; this.queue=[]; this.wave=0; this.nextWave=.38;
+  }
+  between(a,b){return a+(b-a)*this.random()}
+  planWave(){
+    const n=this.wave===0?1:(this.random()<.57?(this.elapsed>8 && this.random()<.33?3:2):1);
+    const lanes=Array.from({length:n},(_,i)=>(i+.5)/n);
+    let hasBomb=false;
+    for(let i=0;i<n;i++){
+      const slot=Math.floor(this.random()*lanes.length);
+      const lane=lanes.splice(slot,1)[0];
+      const bomb=this.wave>0&&!hasBomb&&this.random()<.22;
+      hasBomb||=bomb;
+      const kind=bomb?'bomb':(this.wave===0?'small':this.random()<.34?'large':'small');
+      const target=n===1?this.between(.24,.76):.12+lane*.76+this.between(-.035,.035);
+      const move=Math.min(.2,target-.115,.885-target);
+      const drift=this.between(-move,move);
+      const apex=this.between(.22,.53), rise=this.between(.84,1.06), initialY=1.13;
+      const width={small:.144,large:.222,bomb:.098}[kind];
+      this.queue.push({due:this.elapsed+i*this.between(.07,.16),item:{
+        kind,x:target-drift,y:initialY,vx:drift/rise,vy:-2*(initialY-apex)/rise,
+        gravity:2*(initialY-apex)/(rise*rise),width,height:width*(kind==='bomb'?2.25:.655),
+        angle:this.between(-.32,.32),spin:this.between(-1.05,1.05)
+      }});
+    }
+    this.wave++;
+    this.nextWave=this.elapsed+this.between(1.06,1.53)-(this.elapsed>15?.12:0);
+  }
+  advanceTo(elapsed){
+    if(!this.live || elapsed<=this.elapsed)return;
+    if(elapsed>=RULES.seconds){
+      this.elapsed=RULES.seconds;
+      this.finish('time');
+      return;
+    }
+    // Keep the clock on the active-time deadline even when animation frames are delayed.
+    let remaining=Math.min(elapsed-this.elapsed,.25);
+    this.elapsed=elapsed-remaining;
+    while(remaining>0 && this.live){
+      const step=Math.min(.04,remaining);
+      this.advancePhysics(step);
+      remaining-=step;
+    }
+  }
+  advancePhysics(seconds){
+    this.elapsed+=seconds;
+    if(this.combo&&this.elapsed-this.lastHit>1.25){this.combo=0;this.events.update()}
+    if(this.elapsed>=this.nextWave)this.planWave();
+    this.queue=this.queue.filter(entry=>{
+      if(entry.due>this.elapsed)return true;
+      this.items.push(entry.item);return false;
+    });
+    const fallen=[];
+    for(const item of this.items){
+      item.x+=item.vx*seconds;
+      item.y+=item.vy*seconds+.5*item.gravity*seconds*seconds;
+      item.vy+=item.gravity*seconds;item.angle+=item.spin*seconds;
+      if(item.vy>0&&item.y>1.13)fallen.push(item);
+    }
+    if(fallen.length){
+      this.items=this.items.filter(item=>!fallen.includes(item));
+      for(const item of fallen){
+        if(item.kind==='bomb')continue;
+        this.misses++;this.combo=0;this.lastHit=-10;this.events.miss(item);
+        if(this.misses>=RULES.misses){this.finish('miss');break}
+      }
+    }
+  }
+  // Intersect the swipe with the item's rotated ellipse. Solve for the first contact
+  // along the stroke, so a bomb stops all scoring further along that same swipe.
+  contact(item,from,to,w,h){
+    const c=Math.cos(item.angle),s=Math.sin(item.angle);
+    const rx=w*(item.width*.50+.007),ry=w*(item.height*.50+.007);
+    const transform=p=>{const x=p.x-item.x*w,y=p.y-item.y*h;return {x:(x*c+y*s)/rx,y:(-x*s+y*c)/ry}};
+    const a=transform(from),b=transform(to),dx=b.x-a.x,dy=b.y-a.y;
+    const A=dx*dx+dy*dy,B=2*(a.x*dx+a.y*dy),C=a.x*a.x+a.y*a.y-1;
+    if(C<=0)return 0;
+    if(A===0)return null;
+    const discriminant=B*B-4*A*C;
+    if(discriminant<0)return null;
+    const t=(-B-Math.sqrt(discriminant))/(2*A);
+    return t>=0&&t<=1?t:null;
+  }
+  swipe(from,to,w,h){
+    if(!this.live||Math.hypot(to.x-from.x,to.y-from.y)<.25)return;
+    const hits=this.items.map(item=>({item,t:this.contact(item,from,to,w,h)}))
+      .filter(hit=>hit.t!==null).sort((a,b)=>a.t-b.t);
+    for(const {item} of hits){
+      this.items.splice(this.items.indexOf(item),1);
+      if(item.kind==='bomb'){this.finish('bomb',item);break}
+      this.hits[item.kind]++;this.score+=RULES.points[item.kind];
+      this.combo=this.elapsed-this.lastHit<=1.25?this.combo+1:1;
+      this.bestCombo=Math.max(this.bestCombo,this.combo);this.lastHit=this.elapsed;
+      this.events.hit(item);
+    }
+  }
+  finish(reason,item){
+    if(!this.live)return;
+    this.live=false;this.items=[];this.queue=[];this.events.finish(reason,item);
+  }
+}
+
+// The live game and the six example screens use the same game code.
+function openGame(){
+const exampleMatch=window.self!==window.top && /^#design-(home|play|missed|burst|timeout|result)-(tw|cn)$/.exec(location.hash);
+const isPreview=!!exampleMatch;
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const clock=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':');
+const safeStore={get(k){try{return JSON.parse(localStorage.getItem('boying.ingots.'+k))}catch{return null}},put(k,v){try{localStorage.setItem('boying.ingots.'+k,JSON.stringify(v))}catch{/* Retain the current session in memory. */}}};
+let mode='home',paused=false,sound=safeStore.get('sound')!==false,audioContext;
+const COPY = {
+  accountLabel: {"tw": "會員帳號", "cn": "会员账号"},
+  needAccount: {"tw": "請先輸入 BOYING 會員帳號。", "cn": "请先输入 BOYING 会员账号。"},
+  unknownAccount: {"tw": "無法驗證此帳號，請確認後再試。", "cn": "无法验证此账号，请确认后再试。"},
+  serviceDown: {"tw": "暫時無法連線，請稍後再試。", "cn": "暂时无法连接，请稍后再试。"},
+  localStorageDown: {tw:"無法儲存測試進度，請開啟瀏覽器儲存權限後再試。",cn:"无法保存测试进度，请开启浏览器存储权限后再试。"},
+  checking: {"tw": "驗證中…", "cn": "验证中…"},
+  reward: {"tw": "活動獎勵", "cn": "活动奖励"},
+  rewardStatusLabel: {"tw": "領獎資格", "cn": "领奖资格"},
+  codeLabel: {"tw": "兌換碼", "cn": "兑换码"},
+  eligible: {"tw": "可領取", "cn": "可领取"},
+  alreadyClaimed: {"tw": "已領取", "cn": "已领取"},
+  claim: {"tw": "領取獎勵", "cn": "领取奖励"},
+  claiming: {"tw": "領取中…", "cn": "领取中…"},
+  codePending: {"tw": "領取後顯示", "cn": "领取后显示"},
+  claimSuccess: {"tw": "測試獎勵已領取", "cn": "测试奖励已领取"},
+  priorClaim: {"tw": "此帳號已領取獎勵", "cn": "此账号已领取奖励"},
+  testRewardNote: {"tw": "此為測試兌換碼。每個帳號於活動期間限領一次，領取後可繼續挑戰。", "cn": "此为测试兑换码。每个账号在活动期间限领一次，领取后可继续挑战。"},
+  claimRetry: {"tw": "暫時無法確認，請再點一次領取獎勵。", "cn": "暂时无法确认，请再点一次领取奖励。"},
+  oneClaimRule: {"tw": "每個測試帳號限領一次獎勵，挑戰次數不限。", "cn": "每个测试账号限领一次奖励，挑战次数不限。"},
+  gotIt: {"tw": "知道了", "cn": "知道了"},
+
+  home: {tw:"首頁",cn:"首页"},
+  pageTitle: {"tw": "金羊斬福 · BOYING 新春挑戰", "cn": "金羊斩福 · BOYING 新春挑战"},
+  title: {"tw": "金羊斬福", "cn": "金羊斩福"},
+  season: {"tw": "羊年新春挑戰", "cn": "羊年新春挑战"},
+  intro: {"tw": "滑動切開元寶，避開鞭炮。", "cn": "滑动切开元宝，避开鞭炮。"},
+  items: {"tw": "遊戲道具與分數", "cn": "游戏道具与分数"},
+  small: {"tw": "小元寶", "cn": "小元宝"},
+  large: {"tw": "大元寶", "cn": "大元宝"},
+  timeUp: {tw:"時間到",cn:"时间到"},
+  timeNotice: {tw:"30 秒挑戰結束",cn:"30 秒挑战结束"},
+  missNotice: {tw:"已漏接 3 個元寶",cn:"已漏接 3 个元宝"},
+  resultsSoon: {tw:"3 秒後顯示成績",cn:"3 秒后显示成绩"},
+  endingCountdown: {tw:"{n} 秒後顯示成績",cn:"{n} 秒后显示成绩"},
+  gameOver: {"tw": "遊戲結束", "cn": "游戏结束"},
+  start: {"tw": "開始挑戰", "cn": "开始挑战"},
+  rules: {"tw": "遊戲規則", "cn": "游戏规则"},
+  result: {"tw": "挑戰結果", "cn": "挑战结果"},
+  total: {"tw": "總積分", "cn": "总积分"},
+  bestCombo: {"tw": "最高連擊", "cn": "最高连击"},
+  playfield: {"tw": "遊戲區，滑動切開元寶並避開鞭炮", "cn": "游戏区，滑动切开元宝并避开鞭炮"},
+  points: {"tw": "積分", "cn": "积分"},
+  playTime: {"tw": "剩餘時間", "cn": "剩余时间"},
+  gesture: {"tw": "滑動切開元寶", "cn": "滑动切开元宝"},
+  bombHit: {"tw": "誤切鞭炮", "cn": "误切鞭炮"},
+  best: {"tw": "個人最高", "cn": "个人最高"},
+  pause: {"tw": "暫停遊戲", "cn": "暂停游戏"},
+  closeRules: {"tw": "關閉規則", "cn": "关闭规则"},
+  rulesIntro: {"tw": "用手指滑過元寶，電腦可按住滑鼠拖曳。每局限時 30 秒，時間到時會顯示總積分，3 秒後顯示成績。", "cn": "用手指划过元宝，电脑上可按住鼠标拖动。每局限时 30 秒，时间到时会显示总积分，3 秒后显示成绩。"},
+  smallValue: {"tw": "每個 100 分", "cn": "每个 100 分"},
+  largeValue: {"tw": "每個 300 分", "cn": "每个 300 分"},
+  bombRule: {"tw": "切中鞭炮即結束本局，3 秒後顯示成績。", "cn": "切中鞭炮即结束本局，3 秒后显示成绩。"},
+  missRule: {"tw": "每漏接一個元寶會亮起一個 ×。漏接三個時會顯示「遊戲結束」，3 秒後結算。結算後可立即再玩。", "cn": "每漏接一个元宝会亮起一个 ×。漏接三个时会显示“游戏结束”，3 秒后结算。结算后可立即再玩。"},
+  paused: {"tw": "遊戲暫停", "cn": "游戏暂停"},
+  pauseHint: {"tw": "準備好後，繼續本局挑戰。", "cn": "准备好后，继续本局挑战。"},
+  resume: {"tw": "繼續挑戰", "cn": "继续挑战"},
+  soundOffAction: {"tw": "關閉音效", "cn": "关闭音效"},
+  soundOnAction: {"tw": "開啟音效", "cn": "开启音效"},
+  combo: {"tw": "連擊", "cn": "连击"},
+  missCount: {"tw": "已漏接 {n} 個，共可漏接三個", "cn": "已漏接 {n} 个，共可漏接三个"},
+  missed: {"tw": "已漏接 {n} 個元寶", "cn": "已漏接 {n} 个元宝"},
+  started: {"tw": "挑戰開始", "cn": "挑战开始"},
+  resultScore: {"tw": "挑戰結果，總積分 {n} 分", "cn": "挑战结果，总积分 {n} 分"},
+  slicedSmall: {tw:"切中小元寶",cn:"切中小元宝"},
+  slicedLarge: {tw:"切中大元寶",cn:"切中大元宝"},
+  replay: {tw:"再來一局",cn:"再来一局"},
+  experience: {tw:"開啟尊享體驗",cn:"开启尊享体验"},
+  closeDialog: {tw:"關閉",cn:"关闭"},
+  language: {"tw": "文字語言", "cn": "文字语言"}
+};
+let language=isPreview?exampleMatch[2]:safeStore.get('language')==='cn'?'cn':'tw';
+let announcement=null;
+function translate(key,count){
+  const value=COPY[key][language];
+  return count===undefined?value:value.replace('{n}',String(count));
+}
+function report(key,count){
+  announcement={key,count};
+  $('#announce').textContent=translate(key,count);
+}
+function applyLanguage(){
+  document.documentElement.lang=language==='cn'?'zh-Hans-CN':'zh-Hant-TW';
+  $$('[data-copy]').forEach(node=>{node.textContent=translate(node.dataset.copy)});
+  $$('[data-label]').forEach(node=>node.setAttribute('aria-label',translate(node.dataset.label)));
+  $$('[data-language]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.language===language));
+  });
+  updateSound();
+  hud();renderMember();
+  if(endingTransition)drawEndingProgress(endingTransition);
+  if(announcement)report(announcement.key,announcement.count);
+}
+$$('[data-language]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(language===button.dataset.language)return;
+    language=button.dataset.language;
+    safeStore.put('language',language);
+    applyLanguage();
+  });
+});
+const arena=$('#arena'),canvas=$('#field'),ctx=canvas.getContext('2d');
+const pics={};
+for(const key of ['ingot','ingot-split','cracker']){
+  const im=new Image();im.src='boyinggame/images/'+key+'.webp';pics[key]=im;
+}
+// Game objects always fly over the terrace. The ending screens and home use their own muted video and poster.
+const sceneStill=$('#sceneStill');
+const stageVideos=new Map($$('[data-video]').map(video=>[video.dataset.video,video]));
+let sceneRevision=0;
+
+function showScene(name){
+  const revision=++sceneRevision;
+  for(const clip of stageVideos.values()){
+    clip.onplaying=clip.onerror=null;
+    clip.pause();
+    clip.hidden=true;
+    clip.classList.remove('visible');
+  }
+  sceneStill.src='boyinggame/images/'+name+(name==='terrace'?'.png':'.webp');
+  const video=stageVideos.get(name);
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!video||isPreview||reducedMotion){
+    if(!isPreview && name==='terrace'){
+      // Cache the two short end scenes during the round, with stills for slow connections.
+      for (const key of ['bomb-reaction','time-up']) {
+        const still=new Image();still.src='boyinggame/images/'+key+'.webp';
+        const clip=stageVideos.get(key);
+        if(!reducedMotion && clip.preload!=='auto'){
+          clip.preload='auto';clip.load();
+        }
+      }
+    }
+    return;
+  }
+  function usePoster(){
+    if(revision!==sceneRevision)return;
+    video.pause();
+    video.hidden=true;
+  }
+  video.hidden=false;
+  video.muted=true;
+  if(video.currentTime>0)video.currentTime=0;
+  video.onplaying=()=>{if(revision===sceneRevision)video.classList.add('visible')};
+  video.onerror=usePoster;
+  video.play().catch(error=>{if(error.name!=='AbortError')usePoster()});
+}
+// The music file has 0.20 gain baked in so the same mix works on mobile browsers
+// that reserve media-element volume for the device's physical volume controls.
+const music=$('#backgroundMusic');
+let musicPending=false,musicUnlocked=false,musicBlocked=false;
+function musicScreen(){return mode==='home'||mode==='result'}
+function wantsMusic(){return !isPreview&&sound&&musicScreen()&&!document.hidden}
+function updateSoundButton(){
+  const audible=sound&&!(musicScreen()&&musicBlocked);
+  const button=$('#soundBtn'),action=translate(audible?'soundOffAction':'soundOnAction');
+  button.setAttribute('aria-pressed',String(audible));
+  button.setAttribute('aria-label',action);button.title=action;
+}
+function syncMusic(userGesture=false){
+  const active=wantsMusic();
+  music.muted=!active;
+  // A Start tap can be the first gesture. Allow one silent play to complete so
+  // the same audio element can resume later when Results opens automatically.
+  const unlock=userGesture&&sound&&!document.hidden&&!musicUnlocked;
+  if(!active&&!unlock){
+    if(!musicPending||!sound||document.hidden)music.pause();
+    return;
+  }
+  if(musicPending||!music.paused||(musicBlocked&&!userGesture))return;
+  musicPending=true;
+  music.play().then(()=>{
+    musicUnlocked=true;musicBlocked=false;
+  }).catch(error=>{
+    if(error.name==='NotAllowedError')musicBlocked=true;
+  }).finally(()=>{
+    musicPending=false;
+    if(!wantsMusic()){music.muted=true;music.pause()}
+    updateSoundButton();
+  });
+}
+function updateSound(userGesture=false){
+  updateSoundButton();syncMusic(userGesture);if(!sound)stopExplosion();
+}
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#soundBtn')&&(!musicUnlocked||musicBlocked))syncMusic(true);
+},true);
+const explosion=$('#explosion');
+let impactBuffer=null,impactLoad=null,impactNode=null;
+function stopExplosion(){
+  if(impactNode){try{impactNode.stop()}catch{}impactNode=null}
+  explosion.pause();
+}
+function playExplosion(){
+  if(!sound||document.hidden)return;
+  stopExplosion();
+  if(impactBuffer&&audioContext?.state==='running'){
+    const node=audioContext.createBufferSource();
+    node.buffer=impactBuffer;node.connect(audioContext.destination);impactNode=node;
+    node.onended=()=>{node.disconnect();if(impactNode===node)impactNode=null};
+    node.start();
+  }else{
+    explosion.currentTime=0;
+    explosion.play().catch(()=>{});
+  }
+}
+function primeSound(){
+  if(!sound)return;
+  try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioContext??=new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+    if(location.protocol!=='file:'&&!impactBuffer&&!impactLoad)impactLoad=fetch(explosion.src).then(r=>r.arrayBuffer()).then(bytes=>audioContext.decodeAudioData(bytes)).then(buffer=>{impactBuffer=buffer}).catch(()=>{}).finally(()=>{impactLoad=null})}}catch{}
+}
+function tone(start,end,length,volume=.055,shape='sine',delay=0){
+  if(!sound||!audioContext||audioContext.state!=='running')return;
+  const a=audioContext,osc=a.createOscillator(),gain=a.createGain(),t=a.currentTime+delay;
+  osc.type=shape;osc.frequency.setValueAtTime(start,t);osc.frequency.exponentialRampToValueAtTime(end,t+length);
+  gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.015);gain.gain.exponentialRampToValueAtTime(.001,t+length);
+  osc.connect(gain);gain.connect(a.destination);osc.start(t);osc.stop(t+length+.01);
+}
+$('#soundBtn').onclick=()=>{
+  sound=musicScreen()&&musicBlocked?true:!sound;
+  musicBlocked=false;
+  safeStore.put('sound',sound);primeSound();updateSound(true);
+};
+function vibrate(ms){if(navigator.vibrate)navigator.vibrate(ms)}
+let W=1,H=1,dpr=1,trail=[],particles=[],labels=[],fragments=[],activePointer=null,frame=0,previous=0;
+function resize(){
+  const r=arena.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+  dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  trail=[];activePointer=null;
+}
+window.addEventListener("resize",resize);
+new ResizeObserver(resize).observe(arena);
+const between=(a,b)=>a+(b-a)*Math.random();
+function burst(x,y,n,power){
+  for(let i=0;i<n;i++){
+    const a=between(0,2*Math.PI),speed=between(.035,power);
+    const life=between(.24,.67);
+    particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed*W/H-.08,life,max:life,
+      size:between(1.3,3),color:i%3?'#fac756':'#fff4bc'});
+  }
+}
+function drawSprite(key,x,y,w,h,angle=0,alpha=1){
+  const im=pics[key];if(!im?.complete||!im.naturalWidth)return;
+  ctx.save();ctx.translate(x*W,y*H);ctx.rotate(angle);ctx.globalAlpha=alpha;
+  ctx.shadowColor='rgba(36,8,13,.7)';ctx.shadowBlur=Math.max(2,W*.009);ctx.shadowOffsetY=2;ctx.drawImage(im,-w*W/2,-h*W/2,w*W,h*W);ctx.restore();
+}
+function drawFragment(f){
+  const fade=Math.min(1,f.life/.18);
+  const im=pics['ingot-split'];if(!im.complete||!im.naturalWidth)return;
+  const w=f.width*W,h=w*im.naturalHeight/im.naturalWidth;
+  ctx.save();ctx.globalAlpha=fade;ctx.translate(f.x*W,f.y*H);ctx.rotate(f.angle);
+  // Clip along the split in the supplied gold hit artwork.
+  const seam=[[.50,0],[.50,.19],[.53,.3],[.46,.51],[.48,.61],[.41,.77],[.45,1]];
+  ctx.scale(w,h);ctx.translate(-.5,-.5);ctx.beginPath();ctx.moveTo(f.side<0?0:1,0);
+  for(const [x,y] of seam)ctx.lineTo(x,y);ctx.lineTo(f.side<0?0:1,1);ctx.closePath();ctx.clip();ctx.drawImage(im,0,0,1,1);ctx.restore();
+}
+function updateFx(dt){
+  for(const f of fragments){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=.87*dt;f.angle+=f.spin*dt}
+  for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.31*dt}
+  for(const p of labels){p.life-=dt;p.y-=dt*.10}
+  for(const t of trail)t.life-=dt;
+  particles=particles.filter(p=>p.life>0);fragments=fragments.filter(p=>p.life>0);
+  labels=labels.filter(p=>p.life>0);trail=trail.filter(p=>p.life>0);
+}
+function render(){
+  ctx.clearRect(0,0,W,H);
+  for(const it of round.items)drawSprite(it.kind==='bomb'?'cracker':'ingot',it.x,it.y,it.width,it.height,it.angle);
+  for(const f of fragments)drawFragment(f);
+  for(const p of particles){
+    ctx.globalAlpha=Math.min(1,p.life/.16);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  for(const t of trail){const alpha=t.life/.16;ctx.lineCap='round';ctx.strokeStyle='rgba(255,207,93,'+alpha+')';ctx.shadowColor='#ffb323';ctx.shadowBlur=9;ctx.lineWidth=1+alpha*5;ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1+alpha;ctx.strokeStyle='rgba(255,255,226,'+alpha+')';ctx.stroke()}
+  for(const p of labels){
+    const x=Math.max(35,Math.min(W-35,p.x*W)),y=p.y*H;
+    ctx.globalAlpha=Math.min(1,p.life/.19);ctx.font='bold '+Math.round(W*.077)+'px Georgia,serif';ctx.textAlign='center';
+    ctx.lineWidth=3;ctx.strokeStyle='#602515';ctx.strokeText(p.text,x,y);ctx.fillStyle='#ffeba6';ctx.fillText(p.text,x,y);
+    if(p.combo>1){ctx.font='bold '+Math.max(13,Math.round(W*.037))+'px sans-serif';ctx.strokeText(translate('combo')+' ×'+p.combo,x,y+20);ctx.fillText(translate('combo')+' ×'+p.combo,x,y+20)}
+  }
+  ctx.globalAlpha=1;
+}
+// The live round and the six-screen preview use the same templates.
+const endingViews=Object.freeze({
+  miss:{mode:'missed',title:'gameOver',reason:'missNotice',scene:'terrace'},
+  bomb:{mode:'burst',title:'gameOver',reason:'bombHit',scene:'bomb-reaction'},
+  time:{mode:'timeout',title:'timeUp',reason:'timeNotice',scene:'time-up'}
+});
+function displayEnding(result){
+  const view=endingViews[result.reason];
+  const title=$('#endingTitle'),reason=$('#endingReason');
+  title.dataset.copy=view.title;
+  title.textContent=translate(view.title);
+  reason.dataset.copy=view.reason;
+  reason.textContent=translate(view.reason);
+  $('#endingScore').textContent=fmt(result.score);
+  setMode(view.mode);
+  if(view.scene!=='terrace'||isPreview)showScene(view.scene);
+  hud();
+}
+function setMode(next){
+  mode=next;document.body.dataset.mode=next;
+  $('#endingNotice').hidden=!Object.values(endingViews).some(view=>view.mode===next);
+  updateSoundButton();syncMusic();
+  $('#home').hidden=next!=='home';$('#result').hidden=next!=='result';
+  $('#pauseBtn').hidden=next!=='play';$('#gesture').hidden=true;activePointer=null;
+
+}
+let lastSecond=-1;
+function hud(){
+  $$('[data-score]').forEach(e=>e.textContent=fmt(round.score));$$('[data-combo]').forEach(e=>e.textContent=round.combo);
+  $$('[data-misses]').forEach(e=>{e.setAttribute('aria-label',translate('missCount',round.misses));[...e.children].forEach((x,i)=>x.classList.toggle('used',i<round.misses))});
+  timerHud();
+}
+function timerHud(){
+  const t=Math.max(0,Math.ceil(RULES.seconds-round.elapsed));
+  if(lastSecond!==t){
+    const face=$('.clock-dial');
+    face.style.setProperty('--remaining',String(t/RULES.seconds));face.classList.toggle('urgent',t<=5);
+    lastSecond=t;$$('[data-time]').forEach(e=>e.textContent=clock(t))}
+}
+const round=new IngotRound({
+  update:hud,
+  hit(it){
+    $('#gesture').hidden=true;
+    const value=RULES.points[it.kind];
+    for(const side of [-1,1])fragments.push({side,x:it.x,y:it.y,width:it.width,angle:it.angle,spin:side*2.1,vx:side*.15+it.vx*.15,vy:-.21,life:.61});
+    burst(it.x,it.y,16,.40);labels.push({x:it.x,y:it.y-.028,text:'+'+value,combo:round.combo,life:.73});
+    tone(it.kind==='large'?780:620,1230,.12);tone(1120,1530,.16,.034,'sine',.06);
+    vibrate(12);hud();
+  },
+  miss(){hud();report('missed',round.misses);tone(270,160,.12,.035)},
+  finish:finishRound
+});
+let deadline=0;
+function animate(now){
+  frame=0;
+  if(paused||mode!=='play')return;
+  const dt=previous?Math.max(0,(now-previous)/1000):0;
+  previous=now;
+  round.advanceTo(RULES.seconds-(deadline-now)/1000);
+  if(mode!=='play')return;
+  timerHud();
+  if(round.elapsed>2.3)$('#gesture').hidden=true;
+  updateFx(Math.min(dt,.08));render();
+  frame=requestAnimationFrame(animate);
+}
+function run(){
+  cancelAnimationFrame(frame);
+  previous=performance.now();
+  deadline=previous+(RULES.seconds-round.elapsed)*1000;
+  frame=requestAnimationFrame(animate);
+}
+function bestDisplay(){$('#best').textContent=member?fmt(member.best):'—'}
+function begin(){
+  if(!member||isPreview)return;
+  rewardError='';claimOutcome='';
+  finishedRound=null;primeSound();round.reset();lastSecond=-1;particles=[];fragments=[];labels=[];trail=[];
+  paused=false;setMode('play');resize();hud();$('#gesture').hidden=false;showScene('terrace');run();report('started');
+}
+function finishRound(reason){
+  const result={account:member.account,reason,score:round.score,small:round.hits.small,large:round.hits.large,combo:round.bestCombo};
+  member.best=Math.max(member.best,result.score);bestDisplay();
+  const pendingKey='pendingScore.'+result.account;
+  safeStore.put(pendingKey,Math.max(Number(safeStore.get(pendingKey))||0,result.score));
+  saveScore(result).catch(()=>{});
+  cancelAnimationFrame(frame);frame=0;
+  displayEnding(result);
+  if(reason==='bomb'){report('bombHit');playExplosion()}
+  else if(reason==='time')report('timeNotice');
+  $('#endingCountdown').textContent=translate('endingCountdown',3);
+  $('#endingNotice').style.setProperty('--ending-progress','0');
+  endingTransition={result,remaining:ENDING_NOTICE_MS,started:null,timer:null,paint:null};
+  updateEndingTransition();
+}
+// Count three seconds of visible notice time, including after a tab switch.
+const ENDING_NOTICE_MS=3000;
+let endingTransition=null;
+function drawEndingProgress(state){
+  const elapsed=state.started===null?0:performance.now()-state.started;
+  const left=Math.max(0,state.remaining-elapsed);
+  $('#endingNotice').style.setProperty('--ending-progress',String(1-left/ENDING_NOTICE_MS));
+  const message=translate('endingCountdown',Math.max(1,Math.ceil(left/1000)));
+  if($('#endingCountdown').textContent!==message)$('#endingCountdown').textContent=message;
+}
+function updateEndingTransition(){
+  if(!endingTransition)return;
+  const state=endingTransition;
+  if(document.hidden){
+    if(state.started!==null){
+      clearTimeout(state.timer);
+      cancelAnimationFrame(state.paint);
+      state.remaining=Math.max(0,state.remaining-(performance.now()-state.started));
+      state.started=null;
+    }
+    return;
+  }
+  if(state.started!==null)return;
+  state.started=performance.now();
+  function paint(){
+    if(endingTransition!==state||state.started===null)return;
+    drawEndingProgress(state);
+    state.paint=requestAnimationFrame(paint);
+  }
+  paint();
+  state.timer=setTimeout(()=>{
+    if(endingTransition!==state)return;
+    cancelAnimationFrame(state.paint);
+    endingTransition=null;
+    results(state.result);
+  },state.remaining);
+}
+let finishedRound=null;
+function results(result){
+  finishedRound=result;
+  paused=false;cancelAnimationFrame(frame);frame=0;
+  if($('#pauseDialog').open)$('#pauseDialog').close();
+  stopExplosion();setMode('result');renderMember();
+  showScene('results-hd');
+  const scoreText=fmt(result.score);
+  $('#finalScore').textContent=scoreText;
+  $('#finalScore').style.setProperty('--score-font',Math.min(14,68/scoreText.length)+'em');
+  $('#finalBomb').textContent=result.reason==='bomb'?'1':'0';
+  $('#finalSmall').textContent=result.small;$('#finalLarge').textContent=result.large;$('#finalCombo').textContent='×'+result.combo;
+  const score=$('.score-result');score.classList.remove('reveal');void score.offsetWidth;score.classList.add('reveal');
+  report('resultScore',result.score);$('#resultHead').focus({preventScroll:true});
+}
+function position(e,rect){return {x:e.clientX-rect.left,y:e.clientY-rect.top}}
+canvas.addEventListener('pointerdown',e=>{
+  if(mode!=='play'||paused||activePointer||e.button!==0)return;e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);const p=position(e,canvas.getBoundingClientRect());
+  activePointer={id:e.pointerId,start:p,last:p,armed:false};
+});
+function move(e){
+  const ptr=activePointer;if(!ptr||ptr.id!==e.pointerId||mode!=='play'||paused)return;
+  if(performance.now()>=deadline){round.advanceTo(RULES.seconds);return}
+  const rect=canvas.getBoundingClientRect();const samples=e.getCoalescedEvents?.()||[];
+  for(const sample of [...samples,e]){
+    if(!activePointer||mode!=='play')break;
+    const p=position(sample,rect);
+    if(!ptr.armed&&Math.hypot(p.x-ptr.start.x,p.y-ptr.start.y)<6)continue;
+    ptr.armed=true;
+    if(Math.hypot(p.x-ptr.last.x,p.y-ptr.last.y)<.25)continue;
+    trail.push({a:ptr.last,b:p,life:.16});round.swipe(ptr.last,p,W,H);ptr.last=p;
+  }
+}
+canvas.addEventListener('pointermove',move);
+canvas.addEventListener('pointerup',e=>{move(e);if(activePointer?.id===e.pointerId)activePointer=null});
+for(const name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(activePointer?.id===e.pointerId)activePointer=null});
+const rulesDialog=$('#rulesDialog'),pauseDialog=$('#pauseDialog');
+$('#rulesBtn').onclick=$('#resultRules').onclick=()=>{if(!rulesDialog.open)rulesDialog.showModal()};
+$('#closeRules').onclick=$('#gotIt').onclick=()=>rulesDialog.close();
+rulesDialog.addEventListener('click',e=>{if(e.target===rulesDialog)rulesDialog.close()});
+function pause(){
+  if(mode!=='play'||paused)return;
+  round.advanceTo(RULES.seconds-(deadline-performance.now())/1000);
+  if(!round.live)return;
+  timerHud();paused=true;activePointer=null;trail=[];cancelAnimationFrame(frame);frame=0;
+  if(!pauseDialog.open)pauseDialog.showModal();
+}
+function resume(){
+  if(!paused||mode!=='play')return;
+  pauseDialog.close();paused=false;primeSound();run();
+}
+$('#pauseBtn').onclick=pause;$('#resumeBtn').onclick=resume;
+pauseDialog.addEventListener('cancel',e=>{e.preventDefault();resume()});
+document.addEventListener('keydown',e=>{if(!isPreview&&e.key==='Escape'&&mode==='play'&&!paused){e.preventDefault();pause()}});
+document.addEventListener('visibilitychange',()=>{
+  syncMusic();updateEndingTransition();
+  if(document.hidden){stopExplosion();if(!isPreview&&mode==='play')pause()}
+  else if(!isPreview&&(mode==='result'||mode==='home'))refreshMember();
+});
+window.addEventListener('storage',e=>{if(e.key==='boying.ingots.memberUpdate')refreshMember()});
+window.addEventListener('pageshow',bestDisplay);
+$('#resultHome').onclick=()=>{
+  if(mode!=='result')return;
+  finishedRound=null;announcement=null;$('#announce').textContent='';
+  memberInput.value='';homeError='';renderMember();
+  setMode('home');showScene('welcome-hd');bestDisplay();
+  $('#home h1').focus({preventScroll:true});
+};
+$('#replayBtn').onclick=begin;
+const memberInput=$('#memberAccount'), accountForm=$('#accountForm');
+let member=null,homeError='',checking=false,claiming=false,rewardError='',claimOutcome='';
+let checkVersion=0;
+// In standalone mode each browser keeps its own test campaign.
+// The embedded server switches this to a shared SQLite campaign when it serves the page.
+const campaignMode = document.querySelector('meta[name="boying-campaign"]').content;
+const campaignKey = 'boying-lunar-2027-test';
+const testAccounts = new Set(['BOYING001', 'BOYING002', 'BOYING003', 'BOYING004', 'BOYING005']);
+let localDatabase;
+
+function openLocalCampaign() {
+  if (!localDatabase) {
+    localDatabase = new Promise((resolve, reject) => {
+      const request = indexedDB.open('boying.campaign.' + campaignKey, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('members', {keyPath:'account'});
+      request.onerror = () => reject(new Error('localStorageDown'));
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); localDatabase = null; };
+        resolve(db);
+      };
+    }).catch(() => { localDatabase = null; throw new Error('localStorageDown'); });
+  }
+  return localDatabase;
+}
+
+function makeTestCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const token = Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return 'TEST-' + token.match(/.{4}/g).join('-');
+}
+
+async function localCampaignRequest(action, input, score) {
+  const account = String(input).trim().toUpperCase();
+  if (!testAccounts.has(account)) throw new Error('unknownAccount');
+  const db = await openLocalCampaign();
+  // A single read/write transaction serializes simultaneous claims from different tabs.
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('members', action === 'lookup' ? 'readonly' : 'readwrite');
+    const members = tx.objectStore('members');
+    const read = members.get(account);
+    let result;
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(new Error('localStorageDown'));
+    read.onsuccess = () => {
+      const row = read.result || {account, best:0, code:null};
+      result = {...row};
+      if (action === 'score' && Number.isSafeInteger(score) && score >= 0 && score % 100 === 0) {
+        row.best = Math.max(row.best, score);
+        members.put(row);
+        result = {...row};
+      } else if (action === 'claim' && read.result) {
+        const issued = !row.code;
+        if (issued) { row.code = makeTestCode(); members.put(row); }
+        result = {...row, issued};
+      } else if (action !== 'lookup') {
+        tx.abort();
+      }
+    };
+  });
+}
+
+function accountValue(){return memberInput.value.trim().toUpperCase()}
+async function campaignRequest(action,account,score){
+  if(campaignMode==='standalone')return localCampaignRequest(action,account,score);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch('/api/campaign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,account,score}),signal:controller.signal});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error==='unknownAccount'?'unknownAccount':'serviceDown');
+    return data;
+  }catch(error){throw new Error(error.message==='unknownAccount'?'unknownAccount':'serviceDown')}
+  finally{clearTimeout(timeout)}
+}
+function mergeMember(data){
+  if(!member||member.account!==data.account)return;
+  member.best=Math.max(member.best,data.best);
+  member.code=data.code||member.code;
+  bestDisplay();renderMember();
+}
+function renderMember(){
+  memberInput.placeholder=translate('accountLabel');
+  $('#accountMsg').textContent=homeError?translate(homeError):'';
+  memberInput.setAttribute('aria-invalid',String(homeError==='unknownAccount'||homeError==='needAccount'));
+  $('#startBtn').disabled=checking;
+  $('#startBtn [data-copy]').textContent=translate(checking?'checking':'start');
+  if(!member)return;
+  $('#resultMember').textContent=member.account;
+  $('#rewardStatus').textContent=translate(member.code?'alreadyClaimed':'eligible');
+  $('#rewardCode').textContent=member.code||translate('codePending');
+  $('#rewardCode').classList.toggle('has-code',!!member.code);
+  $('#claimBtn').disabled=claiming||!!member.code;
+  $('#claimLabel').textContent=translate(claiming?'claiming':member.code?'alreadyClaimed':'claim');
+  $('#rewardError').textContent=rewardError?translate(rewardError):'';
+  if(claimOutcome){
+    $('#rewardHead').textContent=translate(claimOutcome);
+    $('#issuedAccount').textContent=member.account;
+    $('#issuedCode').textContent=member.code||'—';
+  }
+}
+accountForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(isPreview||mode!=='home'||checking)return;
+  const account=accountValue();
+  if(!account){homeError='needAccount';renderMember();memberInput.focus();return}
+  primeSound();syncMusic(true);
+  const attempt=++checkVersion;
+  checking=true;homeError='';renderMember();
+  try{
+    const data=await campaignRequest('lookup',account);
+    if(attempt!==checkVersion||mode!=='home')return;
+    member={account:data.account,best:data.best,code:data.code};
+    memberInput.value=data.account;
+    memberInput.blur();bestDisplay();begin();
+    if(safeStore.get('pendingScore.'+account)!==null)saveScore({account,score:0}).catch(()=>{});
+  }catch(error){
+    if(attempt===checkVersion){homeError=error.message;memberInput.focus()}
+  }finally{
+    if(attempt===checkVersion){checking=false;renderMember()}
+  }
+});
+memberInput.addEventListener('input',()=>{
+  checkVersion++;checking=false;homeError='';
+  if(member&&accountValue()!==member.account){member=null;bestDisplay()}
+  renderMember();
+});
+memberInput.value='';
+window.addEventListener('online',refreshMember);
+async function claimReward(){
+  const result=finishedRound;
+  if(isPreview||!result||mode!=='result'||!member||claiming||member.code)return;
+  claiming=true;rewardError='';renderMember();
+  try{
+    // A score write can be retried after an interrupted connection.
+    await saveScore(result);
+    const data=await campaignRequest('claim',result.account);
+    mergeMember(data);
+    if(mode==='result'&&finishedRound===result){
+      claimOutcome=data.issued?'claimSuccess':'priorClaim';
+      renderMember();
+      $('#rewardDialog').showModal();
+    }
+    safeStore.put('memberUpdate',{account:result.account,t:Date.now()});
+  }catch{if(finishedRound===result)rewardError='claimRetry'}
+  finally{claiming=false;renderMember()}
+}
+async function saveScore(result){
+  const pendingKey='pendingScore.'+result.account;
+  const points=Math.max(result.score,Number(safeStore.get(pendingKey))||0);
+  const data=await campaignRequest('score',result.account,points);
+  if((Number(safeStore.get(pendingKey))||0)<=data.best)safeStore.put(pendingKey,null);
+  mergeMember(data);
+  return data;
+}
+function refreshMember(){
+  if(!member||isPreview)return;
+  if(safeStore.get('pendingScore.'+member.account)!==null)saveScore({account:member.account,score:0}).catch(()=>{});
+  else campaignRequest('lookup',member.account).then(mergeMember).catch(()=>{});
+}
+$('#claimBtn').onclick=claimReward;
+$('#closeReward').onclick=$('#rewardOK').onclick=()=>$('#rewardDialog').close();
+
+// Discard the replay deadline saved by earlier releases.
+if(!isPreview)try{localStorage.removeItem('boying.ingots.lock')}catch{}
+bestDisplay();applyLanguage();showScene('welcome-hd');
+// A non-interactive design sheet can embed these isolated, illustrative states.
+if (isPreview) {
+  document.body.inert = true;
+  const panel=exampleMatch[1];
+  document.documentElement.classList.add('sample');
+  sound=false; updateSound();
+  member={account:'BOYING001',best:2200,code:null};
+  bestDisplay();
+  const example={account:'BOYING001',score:2200,small:10,large:4,combo:10,reason:'bomb'};
+  if(panel==='result')results(example);
+  else if(panel!=='home'){
+    round.elapsed=panel==='play'?11:panel==='timeout'?RULES.seconds:16;
+    round.score=panel==='play'?1500:2200;
+    round.misses=panel==='missed'?3:1;
+    if(panel==='play'){
+      setMode('play');showScene('terrace');hud();
+      $('#gesture').hidden=false;
+      round.items=[
+        {x:.25,y:.34,width:.145,height:.095,kind:'small',angle:-.4},
+        {x:.73,y:.48,width:.222,height:.145,kind:'large',angle:.29},
+        {x:.36,y:.58,width:.098,height:.22,kind:'bomb',angle:.52}
+      ];
+      new ResizeObserver(()=>{resize();render()}).observe(arena);
+      Promise.all(Object.values(pics).map(im=>im.decode())).then(render).catch(()=>{});
+    } else {
+      const missed=panel==='missed';
+      const reason=Object.keys(endingViews).find(key=>endingViews[key].mode===panel);
+      displayEnding({...example,reason});
+      $('#endingCountdown').textContent=translate('endingCountdown',missed?1:2);
+      $('#endingNotice').style.setProperty('--ending-progress',missed?'.78':'.68');
+    }
+  }
+}
+const flecks = document.createDocumentFragment();
+for(let i=1;i<=55;i++){
+  const el=document.createElement('i');
+  el.style.cssText='--x:'+((i*73.9)%99)+'%;--y:'+((i*i*13.7)%100)+'%;--s:'+(i%5*.075+.18)+'em;--d:'+(2.3+i%6*.55)+'s;--l:-'+(i%20*.27)+'s';
+  flecks.appendChild(el);
+}
+$('.dust').appendChild(flecks);
+}
+
+if(new URLSearchParams(location.search).get('preview')==='1') openReview();
+else openGame();
+</script>
+<script type="text/plain" id="shared-server">
+/* BOYING SERVER */
+const { createServer } = require('node:http');
+const { mkdirSync, readFileSync, createReadStream } = require('node:fs');
+const { stat } = require('node:fs/promises');
+const { resolve, join } = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const base = process.cwd();
+
+// The allowlist stands in for the BOYING membership service for this test campaign.
+const campaign = 'boying-lunar-2027-test';
+const accounts = new Set(['BOYING001', 'BOYING002', 'BOYING003', 'BOYING004', 'BOYING005']);
+
+function json(value, status = 200) {
+  return Response.json(value, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function handleCampaign(request, db) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({ error: 'origin' }, 403);
+  if (!request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'format' }, 415);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'format' }, 400); }
+  const account = typeof body?.account === 'string' ? body.account.trim().toUpperCase() : '';
+  if (!accounts.has(account)) return json({ error: 'unknownAccount' }, 400);
+
+  const read = () => db.prepare('SELECT best, code FROM campaign_members WHERE campaign = ? AND account = ?')
+    .bind(campaign, account).first();
+  const state = row => ({ account, best: row?.best ?? 0, code: row?.code ?? null });
+  try {
+    if (body.action === 'lookup') return json(state(await read()));
+    if (body.action === 'score') {
+      if (!Number.isSafeInteger(body.score) || body.score < 0 || body.score % 100 !== 0)
+        return json({ error: 'score' }, 400);
+      const row = await db.prepare(
+        'INSERT INTO campaign_members(campaign, account, best) VALUES (?, ?, ?) ' +
+        'ON CONFLICT(campaign, account) DO UPDATE SET best = MAX(best, excluded.best) RETURNING best, code'
+      ).bind(campaign, account, body.score).first();
+      return json(state(row));
+    }
+    if (body.action !== 'claim') return json({ error: 'action' }, 400);
+    // One atomic conditional write decides the winner, including simultaneous claims.
+    const token = crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase();
+    const code = 'TEST-' + token.match(/.{4}/g).join('-');
+    const issued = await db.prepare(
+      'UPDATE campaign_members SET code = ? WHERE campaign = ? AND account = ? AND code IS NULL RETURNING best, code'
+    ).bind(code, campaign, account).first();
+    if (issued) return json({ ...state(issued), issued: true });
+    const existing = await read();
+    if (!existing?.code) return json({ error: 'finishRound' }, 409);
+    return json({ ...state(existing), issued: false });
+  } catch {
+    return json({ error: 'serviceUnavailable' }, 503);
+  }
+}
+
+const directory = process.env.BOYING_DATA_DIR || join(base, '.boying-data');
+mkdirSync(directory, { recursive: true });
+const db = new DatabaseSync(join(directory, 'campaign.sqlite'));
+db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)');
+const migrations = {
+  "0000_lethal_blizzard.sql": "CREATE TABLE `campaign_members` (\n\t`campaign` text NOT NULL,\n\t`account` text NOT NULL,\n\t`best` integer DEFAULT 0 NOT NULL,\n\t`code` text,\n\tPRIMARY KEY(`campaign`, `account`)\n);\n--> statement-breakpoint\nCREATE UNIQUE INDEX `campaign_members_code_unique` ON `campaign_members` (`code`);"
+};
+for (const name of Object.keys(migrations).sort()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (!db.prepare('SELECT name FROM local_migrations WHERE name=?').get(name)) {
+      db.exec(migrations[name]);
+      db.prepare('INSERT INTO local_migrations(name) VALUES (?)').run(name);
+    }
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); throw error; }
+}
+const binding = { prepare: sql => ({ bind: (...params) => ({ first: async () => db.prepare(sql).get(...params) }) }) };
+
+const port = Number(process.env.PORT || 4173);
+const host = process.env.HOST || '127.0.0.1';
+const standaloneTag = '<meta name="boying-campaign" content="standalone">';
+const html = Buffer.from(readFileSync(resolve(base, 'index.html'),'utf8')
+  .replace(standaloneTag, '<meta name="boying-campaign" content="shared">'));
+const assetTypes = {
+  webp:'image/webp', png:'image/png', svg:'image/svg+xml', mp4:'video/mp4', webm:'video/webm',
+  woff:'font/woff', mp3:'audio/mpeg', txt:'text/plain; charset=utf-8'
+};
+
+async function serveAsset(req, res, pathname) {
+  const match = /^\/boyinggame\/(images|videos|fonts|sounds)\/([a-z0-9_-]+)\.([a-z0-9]+)$/i.exec(pathname);
+  if (!match || !Object.hasOwn(assetTypes, match[3])) { res.writeHead(404).end(); return; }
+  const file = join(base, 'boyinggame', match[1], match[2]+'.'+match[3]);
+  const metadata = await stat(file).catch(() => null);
+  if (!metadata?.isFile()) { res.writeHead(404).end(); return; }
+  const size = metadata.size;
+  const headers = {'Content-Type':assetTypes[match[3]], 'Cache-Control':'no-cache', 'Accept-Ranges':'bytes'};
+  let start = 0, end = size - 1, status = 200;
+  if (req.headers.range) {
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+    if (!range || (!range[1] && !range[2])) { res.writeHead(416, {'Content-Range':'bytes */'+size}).end(); return; }
+    start = range[1] ? Number(range[1]) : Math.max(0, size-Number(range[2]));
+    if (range[1] && range[2]) end = Math.min(end, Number(range[2]));
+    if (start > end || start >= size) { res.writeHead(416, {'Content-Range':'bytes */'+size}).end(); return; }
+    status = 206;
+    headers['Content-Range'] = 'bytes '+start+'-'+end+'/'+size;
+  }
+  res.writeHead(status, {...headers, 'Content-Length':end-start+1});
+  if (req.method === 'HEAD' || !size) { res.end(); return; }
+  const stream = createReadStream(file, {start, end});
+  res.on('close', () => stream.destroy());
+  stream.on('error', () => res.destroy());
+  stream.pipe(res);
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/api/campaign') {
+      if (req.method !== 'POST') { res.writeHead(405).end(); return; }
+      const chunks = []; let bytes = 0;
+      for await (const chunk of req) {
+        bytes += chunk.length;
+        if (bytes > 4096) { res.writeHead(413).end(); return; }
+        chunks.push(chunk);
+      }
+      const request = new Request(url, { method:'POST', headers:req.headers, body:Buffer.concat(chunks) });
+      const answer = await handleCampaign(request, binding);
+      res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(await answer.text()); return;
+    }
+    if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }
+    if (url.pathname.startsWith('/boyinggame/')) { await serveAsset(req, res, url.pathname); return; }
+    // Support bookmarks from earlier releases without loading a separate page.
+    if (url.pathname === '/design.html') {
+      res.writeHead(302, { Location: '/?preview=1' }).end();
+      return;
+    }
+    if (url.pathname !== '/' && url.pathname !== '/index.html') { res.writeHead(404).end(); return; }
+    res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Content-Length':html.length,'Cache-Control':'no-cache'});
+    res.end(req.method==='HEAD' ? undefined : html);
+  } catch { if(!res.headersSent)res.writeHead(500);res.end(); }
+});
+server.listen(port,host,()=>console.log('Open http://'+host+':'+server.address().port+' in your browser. Press Ctrl+C to stop.'));
+
+/* BOYING SERVER */
+</script>
+</body>
+</html>
+
