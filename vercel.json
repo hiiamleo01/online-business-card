@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/bstarcny/api/fortune",
+      "destination": "https://bstar-fortune-cny-27.longapple1.chatgpt.site/api/fortune"
+    }
+  ]
+}

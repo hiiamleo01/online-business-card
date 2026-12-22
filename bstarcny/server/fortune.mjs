@@ -2,7 +2,7 @@ export const isTester = name=>['BSTAR2027','BSTAR2028','BSTAR2029'].includes(nam
 export function canonical(value){
  if(typeof value!=='string')return null;
  const name=value.trim().toUpperCase();
- return (isTester(name)||/^PLAYER(?!000)[0-9]{3}$/.test(name))?name:null;
+ return (isTester(name)||/^(?:BSTAR00[1-5]|PLAYER(?!000)[0-9]{3})$/.test(name))?name:null;
 }
 export function award(){
  // A uniform byte gives exactly 32 possible values per prize.
