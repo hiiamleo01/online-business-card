@@ -1,4 +1,4 @@
-BSTAR Fortune prototype • v17
+BSTAR Fortune prototype • v19
 
 Vercel
 Keep bstarcny.html, bstarcny/ and vercel.json together at the project root.
